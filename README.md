@@ -127,11 +127,13 @@ The header badge switches from *Local store* to *Supabase*.
 | `npm run typecheck` | TypeScript |
 | `npm run test:guardrails` | 12 tests feeding the validator fabricated "LLM" output, plus strict recall of pre-checks against the generator's 60 injected defects: 59/59 independently detectable + 1 documented exception (PF-1012, see ARCHITECTURE §14). Fails on any miss. Also checks offline that the three tool schemas are compatible with strict tool use |
 | `npm run test:claude-client` | 11 offline scenarios for the Claude client's call loop (`callStructured()`) using a fake `fetch`: success, re-prompt after a text-only reply, no retry on refusal or truncation, repair after invalid input, shared 2-call budget, wrong tool name, exact attempt and token counts. No API key or network needed; any unexpected request fails the test. Simulated replies only: this does not validate the live API |
+| `npm run test:unit` | 75 unit tests with Node's built-in test runner (`tests/`): GTIN check digits, readiness scoring, CSV import rules and dataset creation (in a temporary folder, never the project's `.data/`), and every pre-check family. Offline |
+| `npm test` | Runs `test:unit`, `test:guardrails` and `test:claude-client`. No API key or network needed |
 | `npm run generate:sample` | Regenerate the seeded synthetic dataset, CSV templates and `data/sample-defects.json` |
 
 ### CSV format
 
-Download templates from the upload dialog (or `public/templates/`). Lists use `;` (e.g. `EU;UK`), dates are `YYYY-MM-DD` and booleans `true/false`. **Blank cells are stored as missing. Nothing is defaulted.** Invalid rows are rejected with row numbers and reasons; valid rows are imported.
+Download templates from the upload dialog (or `public/templates/`). Lists use `;` (e.g. `EU;UK`), dates are `YYYY-MM-DD` and booleans `true/false`. **Blank cells (empty or spaces only) are stored as missing. Nothing is defaulted.** Invalid rows are rejected with row numbers and reasons; valid rows are imported.
 
 ---
 
@@ -154,7 +156,8 @@ lib/db/                   repository interface, Supabase + local stores
 lib/scoring.ts            deterministic readiness scoring
 lib/rules.ts              demonstration compliance rules
 supabase/migrations/      SQL schema
-scripts/                  data generator, guardrail tests
+scripts/                  data generator, guardrail tests, Claude client tests
+tests/                    unit tests (node:test)
 docs/                     PRD, ARCHITECTURE, AGENTS (product agents), ROADMAP
 CLAUDE.md                 instructions for Claude Code
 ```

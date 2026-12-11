@@ -138,7 +138,7 @@ Requirement IDs (FR-x.y) are referenced by ROADMAP.md.
 | FR-2.2 | **CSV upload** creates a new dataset. Accepts four files: products (required), ERP records, suppliers, compliance evidence (optional). Optional dataset name. | [CONFIRMED] + [IMPLEMENTED] |
 | FR-2.3 | Downloadable CSV templates for all four files (generated from the sample data) | [IMPLEMENTED] |
 | FR-2.4 | Row-level validation: invalid rows are rejected with **row number and reason**; valid rows are imported; the dataset is created if at least one product row is valid | [IMPLEMENTED] |
-| FR-2.5 | **Blank cells are stored as missing (null). Nothing is defaulted or inferred.** (Guardrail: no fabrication) | [IMPLEMENTED] |
+| FR-2.5 | **Blank cells are stored as missing (null). Nothing is defaulted or inferred.** A cell containing only spaces counts as blank (fixed 2026-12-11; it previously became 0 in number fields). (Guardrail: no fabrication) | [IMPLEMENTED] |
 | FR-2.6 | Duplicate SKU rows: the first is kept and later duplicates are rejected with their original row number | [IMPLEMENTED] |
 | FR-2.7 | Limits: 2 MB per file, 500 products per dataset | [ASSUMPTION] |
 | FR-2.8 | Counts for PIM products, ERP records, evidence documents and suppliers | [IMPLEMENTED] |
@@ -350,3 +350,4 @@ Disable a rule (e.g. R-UK-UKCA) → re-run → the related evidence findings dis
 | Q5 | Should the system-of-record config (ERP masters HS code, country, price) be editable in the UI? | Code constant [ASSUMPTION] |
 | Q6 | Is deployment a target (e.g. Vercel + Supabase with a public demo URL)? | Local-first [ASSUMPTION] |
 | Q7 | Should there be a guided demo tour / "story mode" for evaluators? | Not built [PROPOSED] |
+| Q8 | A compliance document that is still **pending review** *and* **expires before launch**: should it also raise a pending-review warning, and should it count as covered? (Found during M2.8 test preparation, item C5.) | **Unresolved.** Current behaviour: only "expires before launch" is reported and the document counts as covered (AGENTS.md §2.4). A pending document that has already expired reports only "expired" (the PF-1012 exception) [IMPLEMENTED, not yet confirmed as intended] |

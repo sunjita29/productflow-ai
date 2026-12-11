@@ -118,6 +118,8 @@ For every analysed product × every **enabled** rule where `ruleApplies(rule, pr
 
 Evidence refs cite `RULE:<id>` and, as relevant, `PIM:<sku>` (`target_markets`, `target_launch_date`) and `EVID:<doc>` (`expiry_date`, `review_status`).
 
+Only one signal is raised per product × rule, checked in the order of the table: expired → expires before launch → pending review. So a document that is pending review *and* expires before launch reports only "expires before launch" and counts as covered. Whether that is intended is an **unresolved** product question (PRD Q8). `tests/prechecks.test.ts` test 27 records the current behaviour, not a decision.
+
 ### 2.5 Quality scores (shown on the dashboard)
 | Score | Formula |
 |---|---|

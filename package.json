@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "generate:sample": "tsx scripts/generate-sample-data.ts",
     "test:guardrails": "tsx --conditions=react-server scripts/test-guardrails.ts",
-    "test:claude-client": "tsx --conditions=react-server scripts/test-claude-client.ts"
+    "test:claude-client": "tsx --conditions=react-server scripts/test-claude-client.ts",
+    "test:unit": "tsx --conditions=react-server --test \"tests/*.test.ts\"",
+    "test": "npm run test:unit && npm run test:guardrails && npm run test:claude-client"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

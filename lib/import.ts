@@ -10,7 +10,7 @@ import type { Dataset, ErpRecord, Evidence, Product, Supplier } from "@/lib/type
 // Guardrail: blank cells become null. We never default a missing value to
 // something plausible, because that would be fabricating product data.
 // ---------------------------------------------------------------------------
-const blankToNull = (v: unknown) => (v === "" || v === undefined || v === null ? null : v);
+const blankToNull = (v: unknown) => (v === undefined || v === null || (typeof v === "string" && v.trim() === "") ? null : v);
 const str = z.preprocess((v) => { const b = blankToNull(v); return b === null ? null : String(b).trim(); }, z.string().nullable());
 const num = z.preprocess((v) => {
   const b = blankToNull(v);

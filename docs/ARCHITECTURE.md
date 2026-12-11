@@ -264,7 +264,7 @@ The dashboard and data workspace **recompute** product scores live from current 
 
 | Guardrail (PRD §5) | Code location | Mechanism |
 |---|---|---|
-| GR-1 no fabrication | `lib/import.ts` | blank → null; zod coercion with explicit errors; no defaults |
+| GR-1 no fabrication | `lib/import.ts` | blank (empty or spaces only) → null; zod coercion with explicit errors; no defaults |
 | | `guardrails.ts validateFindings` | drop evidence refs not in the index (a finding with none is dropped); correct misquoted `observed_value` to the actual record value; remove unknown SKUs/check IDs; a proposed value must equal the cited source record's field value, the source ≠ the record being changed, the field must be editable, and the value ≠ the current value → else `investigate` with the proposal removed; `update_field` without a proposal → `request_information` |
 | | `orchestrator.ts` | `current_value` read from the PIM by code |
 | GR-2 type distinction | `validateFindings` | `verified_error` without a cited `verified_error` signal → `potential_risk` |
@@ -419,6 +419,8 @@ Constants [ASSUMPTION, candidates for config]: run cap 75; dataset cap 500; uplo
 | Pre-check recall | Same script: injected defects matched strictly (same product + same field + matching signal type; one signal per defect; unrelated signals on the same product do not count). Fails the script on any miss. | Original target 60/60. Verified 2026-12-10 (M0.1): 59/59 independently detectable + 1 documented exception (PF-1012, below) |
 | Strict tool schema compatibility | Same script (offline): the three tool schemas as sent with `strict: true` have `additionalProperties: false` on every object and no unsupported keywords; zod still enforces the removed limits | 3/3 (added 2026-12-10) |
 | Claude client call loop (offline, mocked) | `npm run test:claude-client`: `callStructured()` against a fake `fetch` (fake key, unreachable local base URL, fails closed on any unexpected request; no network, no API calls). Scenarios: success; text-only `end_turn` → re-prompt → success; text-only twice → fail; refusal → no retry; `max_tokens` → no retry, partial input not accepted; invalid input → repair → success; invalid twice → fail; re-prompt + repair share the 2-call budget; text-only `stop_sequence` → no re-prompt; wrong tool name → not accepted; request shape (auto, parallel off, `strict: true`, `additionalProperties: false`). Attempts and token sums are checked for successes and failures. | 11/11 + fail-closed self-check (added 2026-12-11). Verifies our handling of simulated replies, not real model behaviour |
+| Unit tests (offline) | `npm run test:unit`: Node's built-in test runner (`node:test`) through the installed `tsx`; files in `tests/`. GTIN check digit (12); readiness scoring incl. the 80 threshold and the floor at 0 (13); CSV import row rules, incl. space-only cells, plus `createDataset` row numbers, duplicate SKUs and the 500-product limit against a throwaway store in the OS temp folder (22); every pre-check family from one clean base product with a fixed date (28). No API key, network or project data used | 75 tests (87 results incl. 12 per-field sub-tests), all passing (added 2026-12-11) |
+| All tests | `npm test` runs `test:unit`, `test:guardrails` and `test:claude-client` in that order; stops at the first failing suite | passing |
 | SQL | Applied to Postgres 16 | passing |
 | E2E (manual via API) | load sample → run (rules) → approve → apply → close; negative cases: approve without owner, reject without reason, double approve, double apply, close without note | passing |
 | Claude fallback | Invalid key → all 5 tasks `fallback`, run `completed_with_errors` | passing before the 2026-12-10 client change (auto + strict tool use); not re-run since |
@@ -428,7 +430,9 @@ Constants [ASSUMPTION, candidates for config]: run cap 75; dataset cap 500; uplo
 
 **Documented exception: PF-1012 food-contact document [IMPLEMENTED].** The generator planted two problems on the same document (DOC-7748, FOOD_CONTACT for PF-1012): it expired on 2026-10-31 *and* its review status is `pending_review`. Both appear in `data/sample-defects.json`. The pre-checks raise one signal per evidence requirement and report the highest-priority problem in this order: expired (critical) → expires before launch → pending review. PF-1012 therefore gets only the expired warning. This is intentional: expired is the higher-priority issue. The guardrail script lists this case in an explicit `EXCEPTIONS` table, checks that the expired warning referencing DOC-7748 is present, and fails if the pending-review warning starts being reported (so the exception and these docs get updated). Earlier documentation reported 60/60 using a looser measure (any signal on the same record), which counted this case as detected.
 
-[PROPOSED] Adopt a real test runner (Vitest) and Playwright E2E specs in CI; build an evaluation harness comparing Claude vs rules against `sample-defects.json` (ROADMAP M3).
+**Space-only CSV cells [IMPLEMENTED 2026-12-11].** A cell containing only spaces is now treated as blank and stored as null. Before, it became `0` in number fields (weight, dimensions, price), an empty string in text fields, and a row error in yes/no, date and choice fields. The `0` case contradicted FR-2.5 and GR-1. The fix is one line in `lib/import.ts` (`blankToNull`); the bundled sample data and CSV templates contain no space-only cells, so their results are unchanged.
+
+Unit tests use Node's built-in runner (M2.8 part 1, 2026-12-11). [PROPOSED] Playwright E2E specs and CI (M2.8 part 2, deferred); build an evaluation harness comparing Claude vs rules against `sample-defects.json` (ROADMAP M3).
 
 ---
 

@@ -1,0 +1,362 @@
+[
+  {
+    "sku": "PF-1003",
+    "system": "PIM",
+    "field": "description",
+    "defect": "missing_description"
+  },
+  {
+    "sku": "PF-1011",
+    "system": "PIM",
+    "field": "description",
+    "defect": "missing_description"
+  },
+  {
+    "sku": "PF-1019",
+    "system": "PIM",
+    "field": "description",
+    "defect": "missing_description"
+  },
+  {
+    "sku": "PF-1030",
+    "system": "PIM",
+    "field": "description",
+    "defect": "missing_description"
+  },
+  {
+    "sku": "PF-1006",
+    "system": "PIM",
+    "field": "weight_kg",
+    "defect": "missing_weight"
+  },
+  {
+    "sku": "PF-1024",
+    "system": "PIM",
+    "field": "weight_kg",
+    "defect": "missing_weight"
+  },
+  {
+    "sku": "PF-1009",
+    "system": "PIM",
+    "field": "hs_code",
+    "defect": "missing_hs_code"
+  },
+  {
+    "sku": "PF-1027",
+    "system": "PIM",
+    "field": "hs_code",
+    "defect": "missing_hs_code"
+  },
+  {
+    "sku": "PF-1014",
+    "system": "PIM",
+    "field": "gtin",
+    "defect": "missing_gtin"
+  },
+  {
+    "sku": "PF-1002",
+    "system": "PIM",
+    "field": "gtin",
+    "defect": "invalid_gtin_checksum"
+  },
+  {
+    "sku": "PF-1016",
+    "system": "PIM",
+    "field": "gtin",
+    "defect": "invalid_gtin_checksum"
+  },
+  {
+    "sku": "PF-1029",
+    "system": "PIM",
+    "field": "gtin",
+    "defect": "invalid_gtin_format"
+  },
+  {
+    "sku": "PF-1021",
+    "system": "PIM",
+    "field": "country_of_origin",
+    "defect": "missing_country_of_origin"
+  },
+  {
+    "sku": "PF-1010",
+    "system": "PIM",
+    "field": "weight_kg",
+    "defect": "weight_unit_error_grams"
+  },
+  {
+    "sku": "PF-1026",
+    "system": "PIM",
+    "field": "height_cm",
+    "defect": "implausible_dimension"
+  },
+  {
+    "sku": "PF-1022",
+    "system": "PIM",
+    "field": "hs_code",
+    "defect": "invalid_hs_code_format"
+  },
+  {
+    "sku": "PF-1023",
+    "system": "PIM",
+    "field": "description",
+    "defect": "waterproof_claim_without_ip_rating"
+  },
+  {
+    "sku": "PF-1001",
+    "system": "PIM",
+    "field": "description",
+    "defect": "waterproof_claim_without_ip_rating"
+  },
+  {
+    "sku": "PF-1028",
+    "system": "PIM",
+    "field": "supplier_id",
+    "defect": "unknown_supplier"
+  },
+  {
+    "sku": "PF-1001",
+    "system": "PIM",
+    "field": "battery_type",
+    "defect": "battery_type_missing"
+  },
+  {
+    "sku": "PF-1033",
+    "system": "PIM",
+    "field": "battery_type",
+    "defect": "battery_type_missing"
+  },
+  {
+    "sku": "PF-1005",
+    "system": "ERP",
+    "field": "weight_kg",
+    "defect": "weight_mismatch"
+  },
+  {
+    "sku": "PF-1013",
+    "system": "ERP",
+    "field": "weight_kg",
+    "defect": "weight_mismatch"
+  },
+  {
+    "sku": "PF-1025",
+    "system": "ERP",
+    "field": "weight_kg",
+    "defect": "weight_mismatch"
+  },
+  {
+    "sku": "PF-1032",
+    "system": "ERP",
+    "field": "weight_kg",
+    "defect": "weight_mismatch"
+  },
+  {
+    "sku": "PF-1008",
+    "system": "ERP",
+    "field": "hs_code",
+    "defect": "hs_code_mismatch"
+  },
+  {
+    "sku": "PF-1017",
+    "system": "ERP",
+    "field": "hs_code",
+    "defect": "hs_code_mismatch"
+  },
+  {
+    "sku": "PF-1034",
+    "system": "ERP",
+    "field": "hs_code",
+    "defect": "hs_code_mismatch"
+  },
+  {
+    "sku": "PF-1012",
+    "system": "ERP",
+    "field": "country_of_origin",
+    "defect": "country_mismatch"
+  },
+  {
+    "sku": "PF-1020",
+    "system": "ERP",
+    "field": "country_of_origin",
+    "defect": "country_mismatch"
+  },
+  {
+    "sku": "PF-1015",
+    "system": "ERP",
+    "field": "list_price_eur",
+    "defect": "price_mismatch"
+  },
+  {
+    "sku": "PF-1018",
+    "system": "ERP",
+    "field": "erp_status",
+    "defect": "erp_status_blocked"
+  },
+  {
+    "sku": "PF-1007",
+    "system": "ERP",
+    "field": "record",
+    "defect": "missing_in_erp"
+  },
+  {
+    "sku": "PF-1031",
+    "system": "ERP",
+    "field": "record",
+    "defect": "missing_in_erp"
+  },
+  {
+    "sku": "PF-1099",
+    "system": "ERP",
+    "field": "record",
+    "defect": "orphan_erp_record"
+  },
+  {
+    "sku": "PF-1001",
+    "system": "EVID",
+    "field": "REACH_SVHC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1001",
+    "system": "EVID",
+    "field": "BATTERY_REG",
+    "defect": "evidence_pending_review"
+  },
+  {
+    "sku": "PF-1003",
+    "system": "EVID",
+    "field": "ROHS_TEST",
+    "defect": "evidence_pending_review"
+  },
+  {
+    "sku": "PF-1004",
+    "system": "EVID",
+    "field": "UKCA_DOC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1005",
+    "system": "EVID",
+    "field": "REACH_SVHC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1006",
+    "system": "EVID",
+    "field": "REACH_SVHC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1009",
+    "system": "EVID",
+    "field": "FOOD_CONTACT",
+    "defect": "evidence_pending_review"
+  },
+  {
+    "sku": "PF-1012",
+    "system": "EVID",
+    "field": "FOOD_CONTACT",
+    "defect": "evidence_pending_review"
+  },
+  {
+    "sku": "PF-1017",
+    "system": "EVID",
+    "field": "BATTERY_REG",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1019",
+    "system": "EVID",
+    "field": "ROHS_TEST",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1020",
+    "system": "EVID",
+    "field": "UKCA_DOC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1021",
+    "system": "EVID",
+    "field": "UKCA_DOC",
+    "defect": "evidence_pending_review"
+  },
+  {
+    "sku": "PF-1022",
+    "system": "EVID",
+    "field": "ROHS_TEST",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1023",
+    "system": "EVID",
+    "field": "REACH_SVHC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1024",
+    "system": "EVID",
+    "field": "EPREL",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1027",
+    "system": "EVID",
+    "field": "UKCA_DOC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1028",
+    "system": "EVID",
+    "field": "UKCA_DOC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1028",
+    "system": "EVID",
+    "field": "EPREL",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1030",
+    "system": "EVID",
+    "field": "UN38_3",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1032",
+    "system": "EVID",
+    "field": "CE_DOC",
+    "defect": "evidence_missing"
+  },
+  {
+    "sku": "PF-1012",
+    "system": "EVID",
+    "field": "FOOD_CONTACT",
+    "defect": "evidence_expired"
+  },
+  {
+    "sku": "PF-1026",
+    "system": "EVID",
+    "field": "REACH_SVHC",
+    "defect": "evidence_expired"
+  },
+  {
+    "sku": "PF-1009",
+    "system": "EVID",
+    "field": "ROHS_TEST",
+    "defect": "evidence_expires_before_launch"
+  },
+  {
+    "sku": "PF-1018",
+    "system": "EVID",
+    "field": "ROHS_TEST",
+    "defect": "evidence_expires_before_launch"
+  },
+  {
+    "sku": "PF-1032",
+    "system": "EVID",
+    "field": "REACH_SVHC",
+    "defect": "evidence_expires_before_launch"
+  }
+]

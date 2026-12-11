@@ -1,0 +1,9 @@
+supplier_id,name,country,risk_tier,certifications
+SUP-01,Kestrel Manufacturing Ltd,CN,low,ISO 9001;ISO 14001
+SUP-02,Vantor Electric Co.,VN,medium,ISO 9001
+SUP-03,Halden Plastics AB,SE,low,ISO 9001;ISO 14001;ISO 45001
+SUP-04,Orisun Power Systems,CN,high,
+SUP-05,Pinecrest Industrial,MX,medium,ISO 9001
+SUP-06,Aurelia Components,PL,low,ISO 9001;ISO 14001
+SUP-07,Marlow Lighting Works,TW,low,ISO 9001
+SUP-08,Brightfield Assembly,IN,high,ISO 9001

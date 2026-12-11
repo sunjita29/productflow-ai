@@ -1,0 +1,125 @@
+doc_id,sku,evidence_type,issuer,issued_date,expiry_date,review_status
+DOC-7701,PF-1001,CE_DOC,Kalmar Testing Institute (fictional),2025-09-23,,approved
+DOC-7702,PF-1001,ROHS_TEST,Kalmar Testing Institute (fictional),2025-03-17,2028-03-31,approved
+DOC-7703,PF-1001,FCC_SDOC,Kalmar Testing Institute (fictional),2026-02-08,,approved
+DOC-7704,PF-1001,UN38_3,Supplier self-declaration,2024-09-03,2027-12-18,approved
+DOC-7705,PF-1001,BATTERY_REG,Supplier self-declaration,2026-04-09,2030-03-13,pending_review
+DOC-7706,PF-1002,UKCA_DOC,Veritas Compliance Services (fictional),2026-06-19,,approved
+DOC-7707,PF-1002,UN38_3,Nordtest Labs (fictional),2026-05-12,2030-03-04,approved
+DOC-7708,PF-1003,CE_DOC,Supplier self-declaration,2024-09-06,,approved
+DOC-7709,PF-1003,ROHS_TEST,Nordtest Labs (fictional),2024-08-05,2028-03-27,pending_review
+DOC-7710,PF-1003,REACH_SVHC,Kalmar Testing Institute (fictional),2025-04-28,2029-02-02,approved
+DOC-7711,PF-1003,UKCA_DOC,Supplier self-declaration,2025-09-08,,approved
+DOC-7712,PF-1003,FCC_SDOC,Kalmar Testing Institute (fictional),2026-07-19,,approved
+DOC-7713,PF-1004,UN38_3,Nordtest Labs (fictional),2024-03-07,2028-01-25,approved
+DOC-7714,PF-1005,CE_DOC,Veritas Compliance Services (fictional),2025-02-19,,approved
+DOC-7715,PF-1005,ROHS_TEST,Supplier self-declaration,2025-06-23,2029-03-16,approved
+DOC-7716,PF-1005,UKCA_DOC,Supplier self-declaration,2025-01-30,,approved
+DOC-7717,PF-1005,UN38_3,Nordtest Labs (fictional),2025-03-08,2028-08-19,approved
+DOC-7718,PF-1005,BATTERY_REG,Veritas Compliance Services (fictional),2026-05-05,2029-08-26,approved
+DOC-7719,PF-1006,CE_DOC,Veritas Compliance Services (fictional),2024-11-02,,approved
+DOC-7720,PF-1006,ROHS_TEST,Nordtest Labs (fictional),2024-09-27,2028-06-14,approved
+DOC-7721,PF-1006,UKCA_DOC,Kalmar Testing Institute (fictional),2025-07-03,,approved
+DOC-7722,PF-1007,CE_DOC,Kalmar Testing Institute (fictional),2025-03-18,,approved
+DOC-7723,PF-1007,ROHS_TEST,Supplier self-declaration,2024-07-08,2028-06-23,approved
+DOC-7724,PF-1007,REACH_SVHC,Kalmar Testing Institute (fictional),2025-04-21,2028-12-02,approved
+DOC-7725,PF-1007,UN38_3,Veritas Compliance Services (fictional),2026-03-17,2029-05-02,approved
+DOC-7726,PF-1007,BATTERY_REG,Nordtest Labs (fictional),2024-07-17,2027-09-20,approved
+DOC-7727,PF-1008,CE_DOC,Nordtest Labs (fictional),2026-08-09,,approved
+DOC-7728,PF-1008,ROHS_TEST,Supplier self-declaration,2024-03-09,2027-12-13,approved
+DOC-7729,PF-1008,REACH_SVHC,Veritas Compliance Services (fictional),2025-10-03,2029-08-17,approved
+DOC-7730,PF-1009,CE_DOC,Kalmar Testing Institute (fictional),2026-07-19,,approved
+DOC-7731,PF-1009,ROHS_TEST,Veritas Compliance Services (fictional),2025-01-08,2027-01-18,approved
+DOC-7732,PF-1009,REACH_SVHC,Nordtest Labs (fictional),2025-07-21,2029-05-26,approved
+DOC-7733,PF-1009,FOOD_CONTACT,Nordtest Labs (fictional),2025-01-24,2028-02-10,pending_review
+DOC-7734,PF-1010,CE_DOC,Kalmar Testing Institute (fictional),2025-07-25,,approved
+DOC-7735,PF-1010,ROHS_TEST,Nordtest Labs (fictional),2026-04-07,2029-06-06,approved
+DOC-7736,PF-1010,REACH_SVHC,Nordtest Labs (fictional),2026-04-11,2029-06-16,approved
+DOC-7737,PF-1010,UKCA_DOC,Nordtest Labs (fictional),2026-02-27,,approved
+DOC-7738,PF-1010,FOOD_CONTACT,Supplier self-declaration,2025-10-25,2029-09-22,approved
+DOC-7739,PF-1011,CE_DOC,Veritas Compliance Services (fictional),2024-12-03,,approved
+DOC-7740,PF-1011,ROHS_TEST,Supplier self-declaration,2025-06-30,2029-02-04,approved
+DOC-7741,PF-1011,REACH_SVHC,Nordtest Labs (fictional),2025-05-10,2028-11-02,approved
+DOC-7742,PF-1011,UKCA_DOC,Veritas Compliance Services (fictional),2026-06-28,,approved
+DOC-7743,PF-1011,FOOD_CONTACT,Supplier self-declaration,2025-06-04,2028-10-10,approved
+DOC-7744,PF-1012,CE_DOC,Nordtest Labs (fictional),2025-08-30,,approved
+DOC-7745,PF-1012,ROHS_TEST,Supplier self-declaration,2025-06-28,2029-06-14,approved
+DOC-7746,PF-1012,REACH_SVHC,Supplier self-declaration,2024-10-11,2027-11-27,approved
+DOC-7747,PF-1012,UKCA_DOC,Nordtest Labs (fictional),2024-09-30,,approved
+DOC-7748,PF-1012,FOOD_CONTACT,Kalmar Testing Institute (fictional),2024-07-12,2026-10-31,pending_review
+DOC-7749,PF-1013,UKCA_DOC,Nordtest Labs (fictional),2024-08-15,,approved
+DOC-7750,PF-1014,UKCA_DOC,Nordtest Labs (fictional),2026-02-25,,approved
+DOC-7751,PF-1015,CE_DOC,Veritas Compliance Services (fictional),2025-05-20,,approved
+DOC-7752,PF-1015,ROHS_TEST,Supplier self-declaration,2024-10-20,2028-02-04,approved
+DOC-7753,PF-1015,REACH_SVHC,Veritas Compliance Services (fictional),2024-10-11,2027-11-04,approved
+DOC-7754,PF-1015,UKCA_DOC,Supplier self-declaration,2024-12-09,,approved
+DOC-7755,PF-1015,FOOD_CONTACT,Veritas Compliance Services (fictional),2024-09-17,2028-02-02,approved
+DOC-7756,PF-1016,CE_DOC,Nordtest Labs (fictional),2026-02-02,,approved
+DOC-7757,PF-1016,ROHS_TEST,Veritas Compliance Services (fictional),2024-08-30,2027-10-04,approved
+DOC-7758,PF-1016,REACH_SVHC,Nordtest Labs (fictional),2024-04-05,2027-10-02,approved
+DOC-7759,PF-1016,UKCA_DOC,Kalmar Testing Institute (fictional),2025-08-19,,approved
+DOC-7760,PF-1016,FOOD_CONTACT,Veritas Compliance Services (fictional),2025-11-17,2029-10-15,approved
+DOC-7761,PF-1017,CE_DOC,Veritas Compliance Services (fictional),2025-11-06,,approved
+DOC-7762,PF-1017,ROHS_TEST,Supplier self-declaration,2024-10-06,2028-03-17,approved
+DOC-7763,PF-1017,REACH_SVHC,Kalmar Testing Institute (fictional),2026-03-11,2029-09-12,approved
+DOC-7764,PF-1017,UN38_3,Veritas Compliance Services (fictional),2024-06-28,2027-08-26,approved
+DOC-7765,PF-1018,CE_DOC,Nordtest Labs (fictional),2024-04-09,,approved
+DOC-7766,PF-1018,ROHS_TEST,Kalmar Testing Institute (fictional),2025-02-11,2027-05-26,approved
+DOC-7767,PF-1018,REACH_SVHC,Kalmar Testing Institute (fictional),2024-06-24,2028-02-22,approved
+DOC-7768,PF-1019,CE_DOC,Supplier self-declaration,2024-04-28,,approved
+DOC-7769,PF-1019,REACH_SVHC,Nordtest Labs (fictional),2024-08-29,2028-07-12,approved
+DOC-7770,PF-1020,CE_DOC,Veritas Compliance Services (fictional),2024-12-04,,approved
+DOC-7771,PF-1020,ROHS_TEST,Supplier self-declaration,2026-04-12,2029-10-15,approved
+DOC-7772,PF-1020,REACH_SVHC,Veritas Compliance Services (fictional),2024-12-16,2027-12-17,approved
+DOC-7773,PF-1021,UKCA_DOC,Nordtest Labs (fictional),2026-07-25,,pending_review
+DOC-7774,PF-1022,CE_DOC,Kalmar Testing Institute (fictional),2026-02-23,,approved
+DOC-7775,PF-1022,REACH_SVHC,Nordtest Labs (fictional),2024-05-21,2027-11-01,approved
+DOC-7776,PF-1022,UN38_3,Supplier self-declaration,2025-08-22,2029-01-20,approved
+DOC-7777,PF-1022,BATTERY_REG,Kalmar Testing Institute (fictional),2025-02-01,2028-03-27,approved
+DOC-7778,PF-1023,CE_DOC,Veritas Compliance Services (fictional),2024-06-19,,approved
+DOC-7779,PF-1023,ROHS_TEST,Veritas Compliance Services (fictional),2026-07-30,2029-11-30,approved
+DOC-7780,PF-1023,EPREL,Kalmar Testing Institute (fictional),2024-04-17,,approved
+DOC-7781,PF-1024,CE_DOC,Supplier self-declaration,2024-12-22,,approved
+DOC-7782,PF-1024,ROHS_TEST,Nordtest Labs (fictional),2024-08-19,2028-06-17,approved
+DOC-7783,PF-1024,REACH_SVHC,Nordtest Labs (fictional),2025-10-20,2029-04-16,approved
+DOC-7784,PF-1025,CE_DOC,Veritas Compliance Services (fictional),2024-11-18,,approved
+DOC-7785,PF-1025,ROHS_TEST,Supplier self-declaration,2024-08-27,2028-07-27,approved
+DOC-7786,PF-1025,REACH_SVHC,Supplier self-declaration,2026-08-17,2030-07-07,approved
+DOC-7787,PF-1025,EPREL,Supplier self-declaration,2026-04-06,,approved
+DOC-7788,PF-1026,CE_DOC,Supplier self-declaration,2025-02-04,,approved
+DOC-7789,PF-1026,ROHS_TEST,Kalmar Testing Institute (fictional),2025-11-28,2029-05-17,approved
+DOC-7790,PF-1026,REACH_SVHC,Nordtest Labs (fictional),2025-10-16,2026-10-31,approved
+DOC-7791,PF-1026,EPREL,Veritas Compliance Services (fictional),2025-10-03,,approved
+DOC-7792,PF-1028,CE_DOC,Veritas Compliance Services (fictional),2026-08-14,,approved
+DOC-7793,PF-1028,ROHS_TEST,Veritas Compliance Services (fictional),2024-08-30,2027-12-05,approved
+DOC-7794,PF-1028,REACH_SVHC,Nordtest Labs (fictional),2025-05-24,2028-10-29,approved
+DOC-7795,PF-1029,CE_DOC,Veritas Compliance Services (fictional),2025-07-25,,approved
+DOC-7796,PF-1029,ROHS_TEST,Nordtest Labs (fictional),2025-05-08,2029-03-24,approved
+DOC-7797,PF-1029,REACH_SVHC,Nordtest Labs (fictional),2026-07-09,2029-09-30,approved
+DOC-7798,PF-1029,UKCA_DOC,Veritas Compliance Services (fictional),2025-01-24,,approved
+DOC-7799,PF-1029,UN38_3,Veritas Compliance Services (fictional),2024-12-24,2028-11-18,approved
+DOC-7800,PF-1029,BATTERY_REG,Veritas Compliance Services (fictional),2026-05-19,2030-05-02,approved
+DOC-7801,PF-1030,CE_DOC,Nordtest Labs (fictional),2025-06-27,,approved
+DOC-7802,PF-1030,ROHS_TEST,Supplier self-declaration,2025-12-20,2029-11-05,approved
+DOC-7803,PF-1030,REACH_SVHC,Nordtest Labs (fictional),2024-12-19,2028-05-13,approved
+DOC-7804,PF-1030,BATTERY_REG,Nordtest Labs (fictional),2026-01-26,2029-06-12,approved
+DOC-7805,PF-1031,CE_DOC,Kalmar Testing Institute (fictional),2024-11-07,,approved
+DOC-7806,PF-1031,ROHS_TEST,Supplier self-declaration,2025-03-14,2028-12-06,approved
+DOC-7807,PF-1031,REACH_SVHC,Kalmar Testing Institute (fictional),2025-04-22,2028-10-20,approved
+DOC-7808,PF-1031,UKCA_DOC,Kalmar Testing Institute (fictional),2024-10-10,,approved
+DOC-7809,PF-1031,UN38_3,Veritas Compliance Services (fictional),2024-11-01,2027-12-02,approved
+DOC-7810,PF-1031,BATTERY_REG,Kalmar Testing Institute (fictional),2024-08-09,2028-04-28,approved
+DOC-7811,PF-1032,ROHS_TEST,Veritas Compliance Services (fictional),2024-09-13,2028-02-02,approved
+DOC-7812,PF-1032,REACH_SVHC,Nordtest Labs (fictional),2026-06-22,2027-04-14,approved
+DOC-7813,PF-1032,UN38_3,Nordtest Labs (fictional),2024-10-29,2028-05-07,approved
+DOC-7814,PF-1032,BATTERY_REG,Supplier self-declaration,2024-07-03,2028-04-01,approved
+DOC-7815,PF-1033,CE_DOC,Kalmar Testing Institute (fictional),2026-01-27,,approved
+DOC-7816,PF-1033,ROHS_TEST,Kalmar Testing Institute (fictional),2024-06-22,2028-03-21,approved
+DOC-7817,PF-1033,REACH_SVHC,Nordtest Labs (fictional),2024-05-31,2027-07-30,approved
+DOC-7818,PF-1033,UN38_3,Supplier self-declaration,2024-03-20,2027-12-27,approved
+DOC-7819,PF-1033,BATTERY_REG,Supplier self-declaration,2025-12-27,2029-09-13,approved
+DOC-7820,PF-1034,CE_DOC,Veritas Compliance Services (fictional),2025-06-06,,approved
+DOC-7821,PF-1034,ROHS_TEST,Kalmar Testing Institute (fictional),2025-05-08,2029-01-07,approved
+DOC-7822,PF-1034,REACH_SVHC,Veritas Compliance Services (fictional),2026-03-21,2030-02-07,approved
+DOC-7823,PF-1034,UN38_3,Supplier self-declaration,2025-08-23,2029-04-06,approved
+DOC-7824,PF-1034,BATTERY_REG,Nordtest Labs (fictional),2026-01-24,2029-10-01,approved

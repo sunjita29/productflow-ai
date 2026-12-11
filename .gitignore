@@ -1,0 +1,19 @@
+node_modules
+.next
+.data
+# Environment files: all excluded (incl. .env, .env.local, .env.development, .env.production),
+# except the committed template with empty values.
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+# Personal Claude Code settings
+.claude/settings.local.json
+# Logs
+*.log
+npm-debug.log*
+# Operating-system files
+.DS_Store
+Thumbs.db
+# Test coverage output
+coverage/

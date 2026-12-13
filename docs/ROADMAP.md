@@ -38,7 +38,7 @@ From the owner's brief:
 | Compliance rules (FR-9) | Toggle demo rules, disclaimer | ✅ (editing ❌) |
 | Persistence | Local store ✅; Supabase store + migration ✅ (⚠️ unverified live) | ✅ / ⚠️ |
 | Guardrails (PRD §5) | All seven enforced in code | ✅ |
-| Tests | Guardrail script (12 tests), pre-check recall: strict 59/59 + 1 documented exception, of 60 planted, strict tool schema check 3/3; Claude client call-loop script with a mocked client (11 scenarios, offline); unit tests with Node's built-in runner (75 tests: GTIN, scoring, import, pre-checks); `npm test` runs everything (ARCHITECTURE §14) | ✅ (no E2E or CI yet) |
+| Tests | Guardrail script (12 tests), pre-check recall: strict 59/59 + 1 documented exception, of 60 planted, strict tool schema check 3/3; Claude client call-loop script with a mocked client (11 scenarios, offline); unit tests with Node's built-in runner (90 tests: GTIN, scoring, import, pre-checks, offline evaluation); `npm test` runs everything (ARCHITECTURE §14) | ✅ (no E2E or CI yet) |
 | README + design docs | README, PRD, ARCHITECTURE, AGENTS, ROADMAP | ✅ |
 
 **Explicitly out of MVP scope:** authentication/roles, rule editor, run-to-run diff and status carry-over, more than 75 products per run, bulk approvals, dark mode, deployment, real system connectors.
@@ -90,7 +90,10 @@ See §2.
 |---|---|---|
 | M3.1 | **Run-to-run diff**: match findings across runs by `check_id` (and title/SKU for LLM-only findings); show new / resolved / persisting on the dashboard and Issues | Enables Q3 |
 | M3.2 | **Status carry-over**: dismissed/in-review/resolved status and linked actions carry over to the matching finding in the next run | Depends on M3.1 |
-| M3.3 | **Evaluation harness**: run rules vs Claude on the sample; score precision/recall against `data/sample-defects.json`, type accuracy, severity agreement, guardrail intervention rate, coverage-guard additions, tokens, latency. Output a markdown/HTML report and an "Evaluation" page. | Strong portfolio artefact for agentic-AI skills |
+| M3.3 | **Evaluation harness**: run rules vs Claude on the sample; score precision/recall against `data/sample-defects.json`, type accuracy, severity agreement, guardrail intervention rate, coverage-guard additions, tokens, latency. Output a markdown/HTML report and an "Evaluation" page. Split into three parts (owner decision, 2026-12-11) | Strong portfolio artefact for agentic-AI skills |
+| M3.3 part 1 | **Offline rules-mode baseline**: `npm run eval:rules` runs the exported rules-mode functions on the sample with the date fixed at 2026-12-10 and scores the specialists' findings strictly against the ground truth; validates its matcher with 9 built-in self-checks before scoring | ✅ Done 2026-12-11: 59/59 detected + PF-1012 exception; 59/60 findings matched, 1 reviewed extra (PF-1022 HS mismatch), 0 unexplained. No API, key or network (ARCHITECTURE §14) |
+| M3.3 part 2 | **Claude vs rules comparison**: type and severity agreement (needs expected type/severity per defect label, from AGENTS §2), guardrail interventions, coverage-guard additions, tokens, latency | Requires a separately approved live run (M0.2 checklist); none authorised |
+| M3.3 part 3 | **"Evaluation" page** in the app | After part 2 |
 | M3.4 | **Rule editor**: create/edit rules (market, categories, battery flag, evidence type, rationale); validation; audit | FR-9.4 |
 | M3.5 | **System-of-record editor** (per field: ERP / PIM / none) | Q5 |
 | M3.6 | **Bulk actions** (only if owner confirms Q2): multi-select approve for `update_field` recommendations of severity ≤ medium, with an explicit confirmation listing each change | Keep per-item audit |

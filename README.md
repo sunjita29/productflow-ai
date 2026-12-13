@@ -127,8 +127,9 @@ The header badge switches from *Local store* to *Supabase*.
 | `npm run typecheck` | TypeScript |
 | `npm run test:guardrails` | 12 tests feeding the validator fabricated "LLM" output, plus strict recall of pre-checks against the generator's 60 injected defects: 59/59 independently detectable + 1 documented exception (PF-1012, see ARCHITECTURE §14). Fails on any miss. Also checks offline that the three tool schemas are compatible with strict tool use |
 | `npm run test:claude-client` | 11 offline scenarios for the Claude client's call loop (`callStructured()`) using a fake `fetch`: success, re-prompt after a text-only reply, no retry on refusal or truncation, repair after invalid input, shared 2-call budget, wrong tool name, exact attempt and token counts. No API key or network needed; any unexpected request fails the test. Simulated replies only: this does not validate the live API |
-| `npm run test:unit` | 75 unit tests with Node's built-in test runner (`tests/`): GTIN check digits, readiness scoring, CSV import rules and dataset creation (in a temporary folder, never the project's `.data/`), and every pre-check family. Offline |
+| `npm run test:unit` | 90 unit tests with Node's built-in test runner (`tests/`): GTIN check digits, readiness scoring, CSV import rules and dataset creation (in a temporary folder, never the project's `.data/`), every pre-check family, and the offline evaluation. Offline |
 | `npm test` | Runs `test:unit`, `test:guardrails` and `test:claude-client`. No API key or network needed |
+| `npm run eval:rules` | Offline rules-mode evaluation baseline: first checks its strict matcher against 9 built-in examples (stops with an error if any fails), then scores rules-mode findings against the 60 planted defects with the date fixed at 2026-12-10 and prints a report (add `-- --write` to save it to `docs/eval/M3.3-rules-baseline.md`). Synthetic data and deterministic rules only; it does not measure Claude mode |
 | `npm run generate:sample` | Regenerate the seeded synthetic dataset, CSV templates and `data/sample-defects.json` |
 
 ### CSV format

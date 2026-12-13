@@ -336,6 +336,7 @@ Disable a rule (e.g. R-UK-UKCA) → re-run → the related evidence findings dis
 | Guardrail tests pass | 12/12 (currently met) | [IMPLEMENTED] |
 | A Claude run completes with all agents `succeeded` (no fallback) on the sample | **Not yet verified with a live key** | Open |
 | Claude-mode findings cover 100% of signals (coverage guard adds 0 findings) | To measure | [PROPOSED] |
+| Rules-mode findings match the planted defects (offline baseline, `npm run eval:rules`) | 2026-12-11, date fixed at 2026-12-10: 59/59 detected + 1 documented exception; 59/60 findings matched, 1 reviewed extra, 0 unexplained. Deterministic rules on synthetic data only; says nothing about Claude mode (ROADMAP M3.3 part 1) | [IMPLEMENTED] |
 
 ---
 

@@ -13,8 +13,8 @@ export function LoadSampleButton({ variant = "default" }: { variant?: "default" 
     <Button variant={variant} disabled={busy} onClick={async () => {
       setBusy(true);
       try {
-        const r = await api<{ dataset: { name: string; product_count: number } }>("/api/datasets/sample", "POST");
-        toast.success(`Loaded "${r.dataset.name}" (${r.dataset.product_count} products)`);
+        const r = await api<{ dataset: { name: string; product_count: number }; reused?: boolean }>("/api/datasets/sample", "POST");
+        toast.success(r.reused ? `"${r.dataset.name}" is already loaded; switched to it (no duplicate created)` : `Loaded "${r.dataset.name}" (${r.dataset.product_count} products)`);
         router.refresh();
       } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
     }}>

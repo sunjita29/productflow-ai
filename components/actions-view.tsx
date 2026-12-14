@@ -19,12 +19,20 @@ import { Textarea } from "./ui/textarea";
 
 const STATUSES: Action["status"][] = ["todo", "in_progress", "blocked", "done"];
 
+/** The note to show for an audit entry. Action closures logged before the top-level `note` field existed kept it in `after.resolution_note`. */
+function auditNote(e: AuditEntry): string | null {
+  if (typeof e.detail.note === "string" && e.detail.note) return e.detail.note;
+  const after = e.detail.after as { resolution_note?: unknown } | undefined;
+  return e.entity === "action" && typeof after?.resolution_note === "string" && after.resolution_note ? after.resolution_note : null;
+}
+
 export function ActionsView({ actions, recommendations, findings, audit }: { actions: Action[]; recommendations: Recommendation[]; findings: Finding[]; audit: AuditEntry[] }) {
   const router = useRouter();
   const [reviewer] = useReviewer();
   const [closing, setClosing] = useState<Action | null>(null);
   const [applying, setApplying] = useState<Action | null>(null);
   const [note, setNote] = useState("");
+  const [applyNote, setApplyNote] = useState("");
   const [filter, setFilter] = useState<string>("open");
   const recBy = useMemo(() => new Map(recommendations.map((r) => [r.id, r])), [recommendations]);
   const fBy = useMemo(() => new Map(findings.map((f) => [f.id, f])), [findings]);
@@ -33,9 +41,17 @@ export function ActionsView({ actions, recommendations, findings, audit }: { act
     try { await api(`/api/actions/${a.id}`, "PATCH", { actor: reviewer, ...body }); toast.success(msg); router.refresh(); return true; }
     catch (e) { toast.error((e as Error).message); return false; }
   };
-  const apply = async (a: Action) => {
-    try { await api(`/api/actions/${a.id}/apply`, "POST", { actor: reviewer }); toast.success("Change applied to PIM and logged"); setApplying(null); router.refresh(); }
-    catch (e) { toast.error((e as Error).message); }
+  const apply = async (a: Action, close: boolean) => {
+    try {
+      await api(`/api/actions/${a.id}/apply`, "POST", close ? { actor: reviewer, close: true, resolution_note: applyNote } : { actor: reviewer });
+      toast.success(close ? "Change applied to PIM, action closed and logged" : "Change applied to PIM and logged. The action stays open until you close it.");
+      setApplying(null); router.refresh();
+    } catch (e) { toast.error((e as Error).message); }
+  };
+  const openApply = (a: Action) => {
+    const pc = recBy.get(a.recommendation_id)?.proposed_change;
+    setApplyNote(pc ? `Applied ${pc.field} = ${pc.proposed_value} to ${pc.sku} from ${pc.source_ref}; verified against the source record.` : "");
+    setApplying(a);
   };
   const overdue = actions.filter((a) => a.status !== "done" && a.due_date && (daysUntil(a.due_date) ?? 0) < 0).length;
   const rows = actions.filter((a) => filter === "all" || (filter === "open" ? a.status !== "done" : a.status === filter));
@@ -81,8 +97,8 @@ export function ActionsView({ actions, recommendations, findings, audit }: { act
                   </TableCell>
                   <TableCell>
                     {rec?.proposed_change ? (a.change_applied
-                      ? <span className="inline-flex items-center gap-1 text-xs text-green-800"><CheckCircle2 className="size-3.5" />Applied</span>
-                      : <Button size="sm" variant="outline" onClick={() => setApplying(a)}><DatabaseZap />Apply to PIM</Button>)
+                      ? <div><span className="inline-flex items-center gap-1 text-xs text-green-800"><CheckCircle2 className="size-3.5" />Applied</span>{a.status !== "done" && <div className="text-muted-foreground text-xs">action still open: close it when verified</div>}</div>
+                      : <Button size="sm" variant="outline" onClick={() => openApply(a)}><DatabaseZap />Apply to PIM</Button>)
                       : <span className="text-muted-foreground text-xs">—</span>}
                   </TableCell>
                   <TableCell />
@@ -102,8 +118,9 @@ export function ActionsView({ actions, recommendations, findings, audit }: { act
               <li key={e.id} className="flex gap-3 text-sm">
                 <span className="text-muted-foreground tabular w-28 shrink-0 text-xs">{formatDateTime(e.at)}</span>
                 <span><span className="font-medium">{e.actor}</span> · <span className="text-muted-foreground">{e.entity.replace("_", " ")}</span> {e.event.replace(/_/g, " ")}
+                  {e.entity === "action" && e.event === "updated" && (() => { const b = e.detail.before as { status?: string } | undefined; const af = e.detail.after as { status?: string } | undefined; return af?.status && b?.status !== af.status ? <span className="text-muted-foreground"> · status {String(b?.status ?? "").replace("_", " ")} → {af.status.replace("_", " ")}</span> : null; })()}
                   {e.event === "field_updated" && <span className="text-muted-foreground font-mono text-xs"> · {String(e.detail.sku)}.{String(e.detail.field)}: {String(e.detail.before ?? "(empty)")} → {String(e.detail.after)} (approved by {String(e.detail.approved_by)})</span>}
-                  {typeof e.detail.note === "string" && e.detail.note && <span className="text-muted-foreground"> · “{e.detail.note}”</span>}
+                  {(() => { const n = auditNote(e); return n ? <span className="text-muted-foreground"> · “{n}”</span> : null; })()}
                 </span>
               </li>
             ))}
@@ -127,7 +144,9 @@ export function ActionsView({ actions, recommendations, findings, audit }: { act
           <DialogContent>
             <DialogHeader><DialogTitle>Apply change to product record?</DialogTitle><DialogDescription>This updates the PIM record for {pc.sku}. The change was approved by {recBy.get(applying.recommendation_id)?.reviewer}. Before and after values are recorded in the audit log.</DialogDescription></DialogHeader>
             <div className="rounded-lg border bg-slate-50 p-3 font-mono text-sm"><div className="text-muted-foreground text-xs">{pc.sku} · {pc.field}</div><div className="mt-1"><span className="text-red-800 line-through">{pc.current_value ?? "(empty)"}</span> → <span className="text-green-800">{pc.proposed_value}</span></div><div className="text-muted-foreground mt-1 text-xs">source: {pc.source_ref}</div></div>
-            <DialogFooter><Button variant="outline" onClick={() => setApplying(null)}>Cancel</Button><Button onClick={() => apply(applying)}>Apply change</Button></DialogFooter>
+            <p className="text-muted-foreground text-sm"><span className="text-foreground font-medium">Apply only</span> updates the record and leaves the action open (in progress) so someone can check it first. <span className="text-foreground font-medium">Apply and close</span> also closes the action and marks the issue resolved, with the note below.</p>
+            <div className="grid gap-1.5"><Label htmlFor="apply-note">Resolution note (needed for Apply and close)</Label><Textarea id="apply-note" value={applyNote} onChange={(e) => setApplyNote(e.target.value)} /></div>
+            <DialogFooter className="flex-wrap gap-2"><Button variant="outline" onClick={() => setApplying(null)}>Cancel</Button><Button variant="outline" onClick={() => apply(applying, false)}>Apply only</Button><Button disabled={applyNote.trim().length < 3} onClick={() => apply(applying, true)}>Apply and close</Button></DialogFooter>
           </DialogContent>
         ) : null; })()}
       </Dialog>

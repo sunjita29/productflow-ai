@@ -123,7 +123,12 @@ Dataset: ${ctx.dataset.name} (${ctx.products.length} products analysed${ctx.skip
 <product_scores note="computed by the platform">${JSON.stringify(scores.map((s) => ({ ...s, name: ctx.products.find((p) => p.sku === s.sku)?.name, launch: ctx.products.find((p) => p.sku === s.sku)?.target_launch_date })))}</product_scores>`;
 }
 
-export function pmRules(ctx: RunContext, findings: IdFinding[], risk: RiskOutput, scores: ProductScore[], quality: QualityScores): PMAssessment {
+/**
+ * `findings`, `risk` and `scores` should cover only open and in-review findings
+ * (see activeForSynthesis). `excluded` counts the dismissed and resolved findings
+ * left out by earlier reviews; when any exist, the summary says so.
+ */
+export function pmRules(ctx: RunContext, findings: IdFinding[], risk: RiskOutput, scores: ProductScore[], quality: QualityScores, excluded: { dismissed: number; resolved: number } = { dismissed: 0, resolved: 0 }): PMAssessment {
   const byId = new Map(findings.map((f) => [f.id, f]));
   const blocked = scores.filter((s) => s.status === "blocked");
   const atRisk = scores.filter((s) => s.status === "at_risk");
@@ -145,7 +150,9 @@ export function pmRules(ctx: RunContext, findings: IdFinding[], risk: RiskOutput
     overall_status: overall,
     headline: `${blocked.length} of ${scores.length} products blocked, ${atRisk.length} at risk, ${ready.length} ready`,
     executive_summary: [
-      `Assessment of ${scores.length} products in "${ctx.dataset.name}" produced ${findings.length} findings, of which ${blockers.length} are launch blockers.`,
+      excluded.dismissed + excluded.resolved
+        ? `Assessment of ${scores.length} products in "${ctx.dataset.name}" produced ${findings.length + excluded.dismissed + excluded.resolved} findings; ${excluded.dismissed} dismissed and ${excluded.resolved} resolved in earlier reviews are not counted, leaving ${findings.length} open, of which ${blockers.length} are launch blockers.`
+        : `Assessment of ${scores.length} products in "${ctx.dataset.name}" produced ${findings.length} findings, of which ${blockers.length} are launch blockers.`,
       `Data completeness is ${quality.completeness}%, validity ${quality.validity}%, PIM↔ERP consistency ${quality.consistency}% and compliance evidence coverage ${quality.evidence_coverage}% against the configured demo rules (not legal advice).`,
       `${findings.filter((f) => f.finding_type === "missing_information").length} findings are missing information, ${findings.filter((f) => f.finding_type === "verified_error").length} are verified errors and ${findings.filter((f) => f.finding_type === "potential_risk").length} are potential risks needing judgement.`,
       nearBlocked.length ? `Most urgent: ${nearBlocked.map((s) => s.sku).join(", ")} launch within 45 days with open blockers.` : "No blocked product launches within the next 45 days.",

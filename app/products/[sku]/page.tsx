@@ -8,6 +8,7 @@ import { getStore } from "@/lib/db/store";
 import { getActiveDataset, getLatestCompletedRun } from "@/lib/queries";
 import { EVIDENCE_LABELS, ruleApplies } from "@/lib/rules";
 import { scoreProducts } from "@/lib/scoring";
+import { referenceDate } from "@/lib/reference-date";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
 const FIELDS: [string, string][] = [["name", "Name"], ["category", "Category"], ["brand", "Brand"], ["supplier_id", "Supplier"], ["lifecycle_stage", "Lifecycle"], ["target_launch_date", "Launch date"], ["target_markets", "Markets"], ["gtin", "GTIN"], ["description", "Description"], ["weight_kg", "Weight (kg)"], ["length_cm", "Length (cm)"], ["width_cm", "Width (cm)"], ["height_cm", "Height (cm)"], ["country_of_origin", "Country of origin"], ["hs_code", "HS code"], ["contains_battery", "Contains battery"], ["battery_type", "Battery type"], ["ip_rating", "IP rating"], ["materials", "Materials"], ["list_price_eur", "List price (EUR)"]];
@@ -75,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
                   <div key={r.id} className="rounded-lg border p-2.5 text-sm">
                     <div className="flex items-center justify-between gap-2"><span className="font-medium">{EVIDENCE_LABELS[r.required_evidence_type] ?? r.required_evidence_type}</span><span className="text-muted-foreground font-mono text-xs">{r.rule_id}</span></div>
                     {docs.length ? docs.map((d) => (
-                      <div key={d.id} className="text-muted-foreground mt-1 text-xs"><span className="text-foreground font-mono">{d.doc_id}</span> · {d.issuer ?? "unknown issuer"} · issued {formatDate(d.issued_date)} · {d.expiry_date ? <span className={d.expiry_date < new Date().toISOString().slice(0, 10) ? "font-medium text-[#b42324]" : ""}>expires {formatDate(d.expiry_date)}</span> : "no expiry"} · {d.review_status === "approved" ? "approved" : <span className="text-amber-800">{d.review_status ?? "unreviewed"}</span>}</div>
+                      <div key={d.id} className="text-muted-foreground mt-1 text-xs"><span className="text-foreground font-mono">{d.doc_id}</span> · {d.issuer ?? "unknown issuer"} · issued {formatDate(d.issued_date)} · {d.expiry_date ? <span className={d.expiry_date < referenceDate(active) ? "font-medium text-[#b42324]" : ""}>expires {formatDate(d.expiry_date)}</span> : "no expiry"} · {d.review_status === "approved" ? "approved" : <span className="text-amber-800">{d.review_status ?? "unreviewed"}</span>}</div>
                     )) : <div className="mt-1 text-xs font-medium text-[#b42324]">No document on file</div>}
                   </div>
                 );

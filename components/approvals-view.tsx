@@ -78,7 +78,7 @@ export function ApprovalsView({ recommendations, findings, links, focus }: { rec
         {list.map((r) => { const f = fBy.get(r.finding_id)!; return (
           <div key={r.id} className={`bg-card rounded-xl border p-4 shadow-xs ${r.id === focus ? "ring-primary/40 ring-2" : ""}`}>
             <div className="flex flex-wrap items-start gap-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="bg-accent text-accent-foreground rounded-md px-1.5 py-0.5 text-xs font-medium">{ACTION_LABEL[r.action_type]}</span>
                   <SeverityBadge severity={f.severity} /><TypeBadge type={f.finding_type} /><AgentBadge agent={f.agent} />

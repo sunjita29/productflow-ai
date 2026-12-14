@@ -10,7 +10,7 @@ import { claudeEnabled } from "@/lib/ai/claude";
 import { AGENTS, AGENT_ORDER } from "@/lib/agents/registry";
 import { getStore } from "@/lib/db/store";
 import { getActiveDataset, getRuns, getRunWithTasks } from "@/lib/queries";
-import { formatDateTime, formatDuration } from "@/lib/utils";
+import { runHistoryRow } from "@/lib/run-history";
 
 export default async function AgentsPage({ searchParams }: { searchParams: Promise<{ run?: string }> }) {
   const { active } = await getActiveDataset();
@@ -45,22 +45,39 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
         <Card className="mt-5">
           <CardHeader><CardTitle className="text-sm">Run history</CardTitle></CardHeader>
           <CardContent className="px-2">
+            {/* Narrow screens: one stacked card per run, same fields as the table (no sideways scrolling). */}
+            <ul className="space-y-2 px-2 md:hidden" aria-label="Run history">
+              {runs.slice(0, 10).map((r) => { const h = runHistoryRow(r, counts.get(r.id)); return (
+                <li key={h.id} className={`rounded-lg border p-3 text-sm ${r.id === selected?.id ? "bg-muted/60" : ""}`}>
+                  <div className="flex items-center justify-between gap-2"><Link className="font-mono text-xs hover:underline" href={`/agents?run=${h.id}`}>{h.shortId}</Link><StatusBadge status={h.status} /></div>
+                  <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                    <dt className="text-muted-foreground">Started</dt><dd>{h.started}</dd>
+                    <dt className="text-muted-foreground">Mode</dt><dd>{h.mode}</dd>
+                    <dt className="text-muted-foreground">Duration</dt><dd className="tabular">{h.duration}</dd>
+                    <dt className="text-muted-foreground">Findings</dt><dd className="tabular">{h.findings}</dd>
+                    <dt className="text-muted-foreground">Overall</dt><dd>{h.overall}</dd>
+                  </dl>
+                </li>
+              ); })}
+            </ul>
+            <div className="hidden md:block">
             <Table>
               <TableHeader><TableRow><TableHead>Run</TableHead><TableHead>Started</TableHead><TableHead>Mode</TableHead><TableHead>Status</TableHead><TableHead>Duration</TableHead><TableHead className="text-right">Findings</TableHead><TableHead>Overall</TableHead></TableRow></TableHeader>
               <TableBody>
-                {runs.slice(0, 10).map((r) => (
-                  <TableRow key={r.id} data-state={r.id === selected?.id ? "selected" : undefined}>
-                    <TableCell><Link className="font-mono text-xs hover:underline" href={`/agents?run=${r.id}`}>{r.id.slice(0, 8)}</Link></TableCell>
-                    <TableCell className="text-sm">{formatDateTime(r.started_at)}</TableCell>
-                    <TableCell className="text-sm">{r.mode === "claude" ? "Claude" : "Rules"}</TableCell>
-                    <TableCell><StatusBadge status={r.status} /></TableCell>
-                    <TableCell className="tabular text-sm">{formatDuration(r.duration_ms)}</TableCell>
-                    <TableCell className="tabular text-right text-sm">{counts.get(r.id) ?? "—"}</TableCell>
-                    <TableCell className="text-sm">{r.assessment?.headline ?? "—"}</TableCell>
+                {runs.slice(0, 10).map((r) => { const h = runHistoryRow(r, counts.get(r.id)); return (
+                  <TableRow key={h.id} data-state={r.id === selected?.id ? "selected" : undefined}>
+                    <TableCell><Link className="font-mono text-xs hover:underline" href={`/agents?run=${h.id}`}>{h.shortId}</Link></TableCell>
+                    <TableCell className="text-sm">{h.started}</TableCell>
+                    <TableCell className="text-sm">{h.mode}</TableCell>
+                    <TableCell><StatusBadge status={h.status} /></TableCell>
+                    <TableCell className="tabular text-sm">{h.duration}</TableCell>
+                    <TableCell className="tabular text-right text-sm">{h.findings}</TableCell>
+                    <TableCell className="text-sm">{h.overall}</TableCell>
                   </TableRow>
-                ))}
+                ); })}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       )}

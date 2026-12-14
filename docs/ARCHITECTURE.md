@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Describes the MVP reference implementation plus the planned evolution |
-| **Last updated** | 2026-12-10 |
+| **Last updated** | 2026-12-14 |
 | **Companion docs** | [PRD.md](PRD.md) · [AGENTS.md](AGENTS.md) · [ROADMAP.md](ROADMAP.md) |
 
 Tags: **[CONFIRMED]** stated by the product owner · **[IMPLEMENTED]** Claude-proposed and built in the MVP · **[ASSUMPTION]** chosen without owner input · **[PROPOSED]** not built. See PRD §0.
@@ -23,7 +23,7 @@ Tags: **[CONFIRMED]** stated by the product owner · **[IMPLEMENTED]** Claude-pr
 | Persistence | Supabase Postgres via `@supabase/supabase-js` **or** local JSON file | 2.120 | [CONFIRMED] Supabase + [IMPLEMENTED] local fallback |
 | CSV | papaparse | 5.7 | [IMPLEMENTED] |
 | Scripts | tsx (run with `--conditions=react-server` so `server-only` imports resolve) | 4.23 | [IMPLEMENTED] |
-| Runtime | Node.js 20+ (built and tested on 22) | — | [ASSUMPTION] |
+| Runtime | Node.js 20.9 or later (tested on Node 22.24.0) | — | [ASSUMPTION] |
 
 **SDK note [IMPLEMENTED]:** the installed SDK's `messages.create` type **does not accept `temperature`** for current models. Do not add it back. Determinism comes from deterministic scoring and validation instead (§6–7).
 
@@ -214,9 +214,9 @@ Indexes on `dataset_id` for products, erp_records and evidence; `run_id` for fin
    4. Assign UUIDs to all Phase A findings (so Risk can reference them).
    5. **Phase B**: Risk & Prioritisation → validated ranking + additional findings (forced to `potential_risk`).
    6. Build finding rows: `launch_blocker` and `priority_rank` from the ranking (unranked → false/null); status `open`.
-   7. `scoreProducts()` → product scores, plus quality and average readiness.
-   8. **Phase C**: Product Manager → validated assessment.
-   9. Insert findings; insert one `pending` recommendation per finding (with `current_value` read from the PIM by code, never by the LLM).
+   7. Build one `pending` recommendation per finding (with `current_value` read from the PIM by code, never by the LLM). **Review carry-over** [IMPLEMENTED 2026-12-13] (`lib/agents/carry-forward.ts`, §5.5): apply decisions and statuses from the previous completed run of the dataset.
+   8. `scoreProducts()` over the carried finding rows → status-aware product scores (dismissed/resolved findings do not count, as on the dashboard), plus quality and average readiness.
+   9. **Phase C**: Product Manager → validated assessment, over open and in-review findings only (`activeForSynthesis`); then insert findings and recommendations, and re-link carried actions.
    10. Run status = `completed_with_errors` if any task is `fallback`/`failed`, else `completed`; store assessment, risk and scores; audit `run_completed`.
    11. On an exception: mark queued/running tasks `failed` ("Run aborted: …"), mark the run `failed` with the error.
 
@@ -239,6 +239,16 @@ For each agent: set the task to `running` with `input_summary` → if mode is cl
 
 ### 5.4 Background execution caveats
 `after()` keeps the function alive on Vercel up to `maxDuration`. On a self-hosted `next start` it simply runs in-process. If the process dies mid-run, the run stays `running` and is treated as stale after 10 minutes (it no longer blocks new runs). [PROPOSED] a reaper that marks stale runs `failed`.
+
+
+### 5.5 Review carry-over between runs — [IMPLEMENTED 2026-12-13] (ROADMAP M3.2)
+`carryForward()` is a pure function; `executeRun()` calls it with the previous completed run (`completed` or `completed_with_errors`) of the same dataset.
+- **Matching:** same agent and the same set of `check_ids`. A finding without `check_ids` (the risk agent's supplier risks) matches on agent + exact title + the same affected SKUs. A key that occurs more than once in either run is skipped, never guessed. Matching is one-to-one.
+- **Decisions:** an approval or rejection (reviewer, note, time) is copied to the new recommendation only if it is the same recommendation: same action type and the same proposed change, including the PIM value it would replace. Otherwise it stays `pending`.
+- **Statuses:** `dismissed`, `resolved` and `in_review` are copied; `in_review` that came from an approval which did not carry becomes `open`.
+- **Actions:** actions of a carried approval are re-linked (`finding_id`, `recommendation_id`) to the new finding and recommendation, so closing or applying them acts on the current run. Audited as `relinked`. No action is ever created by a run.
+- **History:** nothing is deleted or rewritten. Previous runs keep their findings, recommendations and decisions; unmatched previous findings (e.g. fixed by an applied correction) keep their actions. One `review_carried_forward` audit entry per run records the counts and the links.
+- **Status-aware summary** [IMPLEMENTED 2026-12-14]: carry-over is applied before scoring, so the stored run scores and the Product Manager synthesis use the same counts as the dashboard. The synthesis (rules and Claude) receives only open and in-review findings and the risk ranking restricted to them; dismissed and resolved findings are not counted as blockers, and the rules summary states how many were left out. The stored findings and the full risk ranking are unchanged detection results. The dashboard's "Top blockers" shows only open and in-review findings, and a note appears when review changes made after the run moved the live figures away from the summary text.
 
 ---
 
@@ -289,15 +299,15 @@ All bodies are JSON and validated with zod; errors return `{ error: string }` wi
 
 | Method & path | Body | Success | Errors / rules |
 |---|---|---|---|
-| `POST /api/datasets/sample` | — | `{dataset, errors}`; sets cookie `pf_dataset` | 500 if import fails |
+| `POST /api/datasets/sample` | — | `{dataset, errors, reused}`; reuses the existing sample dataset if one is loaded (no duplicate); sets cookie `pf_dataset` | 500 if import fails |
 | `POST /api/datasets/upload` | multipart: `name?`, `products` (required), `erp_records?`, `suppliers?`, `compliance_evidence?` (CSV files ≤2 MB) | `{dataset, errors: RowError[]}`; sets cookie | 400 no products file / too large; 422 no valid rows or >500 products |
 | `POST /api/datasets/active` | `{id: uuid}` | `{ok}`; sets cookie | 400 |
 | `POST /api/runs` | `{datasetId: uuid, mode?: "claude"\|"rules"}` | 202 `{run}` | 404 dataset; 409 already running |
 | `GET /api/runs/:id` | — | `{run, tasks}` | 404 |
 | `PATCH /api/findings/:id` | `{status, actor, note?}` | `{finding}`; audit | 404 |
 | `POST /api/recommendations/:id` | `{decision: approve\|reject, reviewer, note?, owner?, due_date?}` | `{recommendation, action\|null}`; approve → action + finding `in_review`; audit | 400 approve w/o owner, reject w/o reason; 404; 409 already decided |
-| `PATCH /api/actions/:id` | `{actor, status?, owner?, due_date?, resolution_note?}` | `{action}`; `done` → finding `resolved`; audit before/after | 400 `done` w/o resolution note; 404 |
-| `POST /api/actions/:id/apply` | `{actor}` | `{action}` with `change_applied: true`; PIM updated; audit `field_updated` | 403 not approved; 400 no change / field not editable; 404; 409 already applied or PIM value changed |
+| `PATCH /api/actions/:id` | `{actor, status?, owner?, due_date?, resolution_note?}` | `{action}`; `done` → finding `resolved`; the note is stored trimmed; audit before/after, with the closure note as `detail.note` | 400 `done` w/o resolution note; 404 |
+| `POST /api/actions/:id/apply` | `{actor, close?, resolution_note?}` | `{action, closed}` with `change_applied: true`; PIM updated; audit `field_updated` (before/after). Without `close` the action moves to `in_progress` and stays open. With `close: true` ("Apply and close", added 2026-12-14) the action is also set to `done` with the note, its finding `resolved`, and an action `updated` audit entry with the note is logged 1 ms after the field change | 400 `close` w/o resolution note (checked before anything is written); 403 not approved; 400 no change / field not editable; 404; 409 already applied or PIM value changed |
 | `PATCH /api/rules/:id` | `{enabled, actor}` | `{rule}`; audit | 404 |
 
 `RowError = { kind: "products"|"erp_records"|"suppliers"|"compliance_evidence", row: number (CSV line, header = 1), message }`.
@@ -405,6 +415,10 @@ docs/                     PRD, ARCHITECTURE, AGENTS, ROADMAP, screenshots/
 | `SUPABASE_URL` | no | — | both set → Supabase store |
 | `SUPABASE_SERVICE_ROLE_KEY` | no | — | server only; never `NEXT_PUBLIC_` |
 
+Assessment reference date [IMPLEMENTED 2026-12-13] (`lib/reference-date.ts`): `buildContext` sets `ctx.today` with `referenceDate(dataset)`. Datasets with `source = "sample"` are assessed as of `SAMPLE_REFERENCE_DATE` = **2026-12-10**, the generator's `TODAY`, which is also the evaluation date (`EVAL_DATE`); uploaded datasets use the real current date (UTC), unchanged. The dashboard's "in N days" and the product page's expired-evidence highlight use the same reference date, and the dashboard header states "results as of 10 Dec 2026 (fixed date for the synthetic sample)". Run timestamps, approval due dates and overdue actions stay on the real clock: they record what people do now. Tests: `tests/reference-date.test.ts`.
+
+Rules-mode wording [IMPLEMENTED 2026-12-13] (`lib/mode-wording.ts`): wherever output came from an agent's rules implementation (by the agent task's `mode_used`, else the run's mode), the dashboard and agent activity screen label it "deterministic rules, not AI-generated"; a rules-mode run shows a note that no AI model was called. Claude-mode wording is unchanged. Tests: `tests/mode-wording.test.ts`.
+
 Constants [ASSUMPTION, candidates for config]: run cap 75; dataset cap 500; upload 2 MB; stale run 10 min; poll 1.5 s; severity penalties; ready threshold 80; blocker policy days (45/60); weight-mismatch tolerance 5% (high if > 30%); weight-outlier factor 10× category median; system-of-record map.
 
 ---
@@ -419,7 +433,7 @@ Constants [ASSUMPTION, candidates for config]: run cap 75; dataset cap 500; uplo
 | Pre-check recall | Same script: injected defects matched strictly (same product + same field + matching signal type; one signal per defect; unrelated signals on the same product do not count). Fails the script on any miss. | Original target 60/60. Verified 2026-12-10 (M0.1): 59/59 independently detectable + 1 documented exception (PF-1012, below) |
 | Strict tool schema compatibility | Same script (offline): the three tool schemas as sent with `strict: true` have `additionalProperties: false` on every object and no unsupported keywords; zod still enforces the removed limits | 3/3 (added 2026-12-10) |
 | Claude client call loop (offline, mocked) | `npm run test:claude-client`: `callStructured()` against a fake `fetch` (fake key, unreachable local base URL, fails closed on any unexpected request; no network, no API calls). Scenarios: success; text-only `end_turn` → re-prompt → success; text-only twice → fail; refusal → no retry; `max_tokens` → no retry, partial input not accepted; invalid input → repair → success; invalid twice → fail; re-prompt + repair share the 2-call budget; text-only `stop_sequence` → no re-prompt; wrong tool name → not accepted; request shape (auto, parallel off, `strict: true`, `additionalProperties: false`). Attempts and token sums are checked for successes and failures. | 11/11 + fail-closed self-check (added 2026-12-11). Verifies our handling of simulated replies, not real model behaviour |
-| Unit tests (offline) | `npm run test:unit`: Node's built-in test runner (`node:test`) through the installed `tsx`; files in `tests/`. GTIN check digit (12); readiness scoring incl. the 80 threshold and the floor at 0 (13); CSV import row rules, incl. space-only cells, plus `createDataset` row numbers, duplicate SKUs and the 500-product limit against a throwaway store in the OS temp folder (22); every pre-check family from one clean base product with a fixed date (28); offline evaluation scoring, the sample baseline and the matcher self-checks (15, added with M3.3 part 1). No API key, network or project data used | 90 tests (102 results incl. 12 per-field sub-tests), all passing (added 2026-12-11) |
+| Unit tests (offline) | `npm run test:unit`: Node's built-in test runner (`node:test`) through the installed `tsx`; files in `tests/`. GTIN check digit (12); readiness scoring incl. the 80 threshold and the floor at 0 (13); CSV import row rules, incl. space-only cells, plus `createDataset` row numbers, duplicate SKUs and the 500-product limit against a throwaway store in the OS temp folder (22); every pre-check family from one clean base product with a fixed date (28); offline evaluation scoring, the sample baseline and the matcher self-checks (15, added with M3.3 part 1); the fixed sample assessment date (6, added 2026-12-13); rules-mode wording (4, added 2026-12-13); review carry-over (10), status-aware summaries (5, added 2026-12-14) and an end-to-end reassessment through the real orchestrator and API routes in a temporary local store (2, added 2026-12-13); loading the sample twice reuses the existing dataset (2, added 2026-12-14); applying a correction with and without closing the action, through the real routes in a temporary store (7, added 2026-12-14); run-history display values shared by the desktop table and the narrow-screen list (3, added 2026-12-14). No API key, network or project data used | 129 tests (141 results incl. 12 per-field sub-tests), all passing (added 2026-12-11; date, wording and carry-over tests 2026-12-13; summary, sample-reuse, apply-and-close and run-history tests 2026-12-14) |
 | Offline rules-mode evaluation | `npm run eval:rules`: first runs 9 built-in self-checks of the strict matcher, then scores rules-mode findings against `sample-defects.json` with the date fixed at 2026-12-10 (details below). Exits 1 if a self-check fails (no report is produced) or if the baseline no longer holds | 59/59 + 1 exception; 59/60 matched, 1 reviewed extra, 0 unexplained (added 2026-12-11) |
 | All tests | `npm test` runs `test:unit`, `test:guardrails` and `test:claude-client` in that order; stops at the first failing suite | passing |
 | SQL | Applied to Postgres 16 | passing |

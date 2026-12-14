@@ -1,6 +1,7 @@
 import "server-only";
 import { getStore } from "@/lib/db/store";
 import { ensureRules } from "@/lib/import";
+import { referenceDate } from "@/lib/reference-date";
 import type { ComplianceRule, Dataset, ErpRecord, Evidence, Product, Supplier } from "@/lib/types";
 
 export const MAX_PRODUCTS_PER_RUN = 75;
@@ -60,7 +61,7 @@ export async function buildContext(datasetId: string): Promise<RunContext> {
 
   return {
     dataset,
-    today: new Date().toISOString().slice(0, 10),
+    today: referenceDate(dataset), // fixed for the synthetic sample, real date for uploads
     products,
     skipped: allProducts.length - products.length,
     erp,

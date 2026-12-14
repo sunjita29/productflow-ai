@@ -59,7 +59,7 @@ export const AGENTS: Record<AgentName, AgentInfo> = {
     short: "Product Manager",
     phase: "C",
     responsibility: "Synthesises all outputs into a consolidated readiness assessment for decision makers.",
-    inputs: ["All validated findings", "Risk ranking", "Deterministic readiness and quality scores"],
+    inputs: ["Open and in-review findings (dismissed/resolved left out)", "Risk ranking of those findings", "Deterministic readiness and quality scores"],
     outputs: ["Overall status and executive summary", "Top blockers, decisions needed, open questions", "Per-product verdicts"],
     boundaries: ["Cannot change scores or resolve findings", "Cannot mark a blocked product ready", "Must reference finding IDs"],
   },

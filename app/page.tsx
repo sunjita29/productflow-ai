@@ -14,21 +14,28 @@ import { getActiveDataset, getLatestCompletedRun } from "@/lib/queries";
 import { averageReadiness, scoreProducts } from "@/lib/scoring";
 import { daysUntil, formatDate, formatDateTime } from "@/lib/utils";
 import { claudeEnabled } from "@/lib/ai/claude";
+import { referenceDate } from "@/lib/reference-date";
+import { isRulesOutput, RULES_MODE_EXPLAINER, RULES_OUTPUT_LABEL } from "@/lib/mode-wording";
+import { isActiveStatus } from "@/lib/agents/carry-forward";
 
 export default async function DashboardPage() {
   const { active } = await getActiveDataset();
-  if (!active) return (<><PageHeader title="Portfolio readiness" description="Assess product data quality, cross-system consistency and compliance evidence readiness with specialised AI agents." /><EmptyState title="No product data yet" body="Load the synthetic sample portfolio (34 products across PIM, ERP and a compliance evidence store) or upload your own CSVs in the data workspace." /></>);
+  if (!active) return (<><PageHeader title="Portfolio readiness" description={claudeEnabled() ? "Assess product data quality, cross-system consistency and compliance evidence readiness with specialised AI agents." : `Assess product data quality, cross-system consistency and compliance evidence readiness with specialised agents. ${RULES_MODE_EXPLAINER}`} /><EmptyState title="No product data yet" body="Load the synthetic sample portfolio (34 products across PIM, ERP and a compliance evidence store) or upload your own CSVs in the data workspace." /></>);
 
   const run = await getLatestCompletedRun(active.id);
-  if (!run || !run.scores) return (<><PageHeader title="Portfolio readiness" description={active.name} actions={<RunAssessmentButton datasetId={active.id} claude={claudeEnabled()} />} /><EmptyState title="No assessment yet" body="Run the multi-agent assessment to analyse this dataset. Specialist agents run in parallel; the risk and product manager agents synthesise their findings." cta="none" /></>);
+  if (!run || !run.scores) return (<><PageHeader title="Portfolio readiness" description={active.name} actions={<RunAssessmentButton datasetId={active.id} claude={claudeEnabled()} />} /><EmptyState title="No assessment yet" body={`Run the multi-agent assessment to analyse this dataset. Specialist agents run in parallel; the risk and product manager agents synthesise their findings.${claudeEnabled() ? "" : ` ${RULES_MODE_EXPLAINER}`}`} cta="none" /></>);
 
+  const asOf = referenceDate(active); // the date the results are "as of"
   const store = getStore();
-  const [findings, products, pendingRecs, actions] = await Promise.all([
+  const [findings, products, pendingRecs, actions, tasks] = await Promise.all([
     store.list("findings", { run_id: run.id }),
     store.list("products", { dataset_id: active.id }),
     store.list("recommendations", { run_id: run.id, status: "pending" }),
     store.list("actions", { dataset_id: active.id }),
+    store.list("agent_tasks", { run_id: run.id }),
   ]);
+  // Which implementation produced the synthesis and the ranking (a Claude run can fall back to rules per agent).
+  const rulesBy = (agent: string) => isRulesOutput(tasks.find((t) => t.agent === agent)?.mode_used, run.mode);
   const scores = scoreProducts(run.scores.products.map((p) => p.sku), findings); // live: reflects resolved findings
   const bySku = new Map(scores.map((s) => [s.sku, s]));
   const open = findings.filter((f) => f.status === "open" || f.status === "in_review");
@@ -58,12 +65,16 @@ export default async function DashboardPage() {
   const upcoming = products.filter((p) => p.target_launch_date).sort((a, b) => a.target_launch_date!.localeCompare(b.target_launch_date!)).slice(0, 8);
   const a = run.assessment;
   const fById = new Map(findings.map((f) => [f.id, f]));
+  // Only findings that are still open or in review are shown as blockers.
+  const topBlockers = (a?.top_blockers ?? []).filter((b) => { const f = fById.get(b.finding_id); return !!f && isActiveStatus(f.status); });
+  // The summary text was written when the run finished; flag it when review changes since then moved the live figures.
+  const summaryStale = run.scores.products.some((p, i) => p.status !== scores[i]?.status || p.readiness !== scores[i]?.readiness);
 
   return (
     <>
       <PageHeader
         title="Portfolio readiness"
-        description={<>{active.name} · last assessed {formatDateTime(run.completed_at)} · {run.mode === "claude" ? `Claude (${run.model})${run.status === "completed_with_errors" ? ", rules fallback on some agents" : ""}` : "rules mode"}</>}
+        description={<>{active.name} · last assessed {formatDateTime(run.completed_at)} · {run.mode === "claude" ? `Claude (${run.model})${run.status === "completed_with_errors" ? ", rules fallback on some agents" : ""}` : "rules mode"}{active.source === "sample" && <> · results as of {formatDate(asOf)} (fixed date for the synthetic sample)</>}</>}
         actions={<RunAssessmentButton datasetId={active.id} claude={claudeEnabled()} />}
       />
 
@@ -83,12 +94,13 @@ export default async function DashboardPage() {
               <Bot className="size-4 text-[#2a4fd6]" />
               <CardTitle>Readiness assessment</CardTitle>
               <ReadinessBadge status={a.overall_status} />
-              <span className="text-muted-foreground text-xs">Product Manager Agent synthesis</span>
+              <span className="text-muted-foreground text-xs">{rulesBy("product_manager") ? `Product Manager Agent · ${RULES_OUTPUT_LABEL}` : "Product Manager Agent synthesis"}</span>
             </div>
             <CardDescription className="text-foreground mt-1 text-base font-medium">{a.headline}</CardDescription>
+            {summaryStale && <p className="mt-1 text-xs text-amber-800">This summary was written when the assessment finished. Review changes since then (dismissed, resolved or reopened issues) are reflected in the live figures above, not in this text.</p>}
           </CardHeader>
           <CardContent className="grid gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-3">
+            <div className="min-w-0 lg:col-span-3">
               <p className="text-sm leading-relaxed text-slate-700">{a.executive_summary}</p>
               {a.decisions_needed.length > 0 && (
                 <div className="mt-4">
@@ -101,13 +113,13 @@ export default async function DashboardPage() {
                 </div>
               )}
             </div>
-            <div className="lg:col-span-2">
+            <div className="min-w-0 lg:col-span-2">
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Top blockers</h4>
               <ul className="space-y-2">
-                {a.top_blockers.map((b) => { const f = fById.get(b.finding_id); return f ? (
+                {topBlockers.map((b) => { const f = fById.get(b.finding_id); return f ? (
                   <li key={b.finding_id}><Link href={`/issues?finding=${f.id}`} className="hover:bg-muted/60 block rounded-md border px-3 py-2"><div className="flex items-center gap-2"><SeverityBadge severity={f.severity} /><span className="truncate text-sm font-medium">{f.title}</span></div><p className="text-muted-foreground mt-1 line-clamp-2 text-xs">{b.why_it_matters}</p></Link></li>
                 ) : null; })}
-                {!a.top_blockers.length && <li className="text-muted-foreground text-sm">No blockers identified.</li>}
+                {!topBlockers.length && <li className="text-muted-foreground text-sm">No open blockers.</li>}
               </ul>
               {a.open_questions.length > 0 && (
                 <>
@@ -133,7 +145,7 @@ export default async function DashboardPage() {
             <Table>
               <TableHeader><TableRow><TableHead>Product</TableHead><TableHead>Launch</TableHead><TableHead className="w-36">Readiness</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
               <TableBody>
-                {upcoming.map((p) => { const s = bySku.get(p.sku); const d = daysUntil(p.target_launch_date); return (
+                {upcoming.map((p) => { const s = bySku.get(p.sku); const d = daysUntil(p.target_launch_date, new Date(asOf)); return (
                   <TableRow key={p.id}>
                     <TableCell><Link href={`/products/${p.sku}`} className="font-medium hover:underline">{p.name}</Link><div className="text-muted-foreground font-mono text-xs">{p.sku}</div></TableCell>
                     <TableCell className="tabular text-sm">{formatDate(p.target_launch_date)}<div className="text-muted-foreground text-xs">{d !== null ? (d < 0 ? `${-d} days ago` : `in ${d} days`) : ""}</div></TableCell>
@@ -146,7 +158,7 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="text-sm">Launch blockers by priority</CardTitle><CardDescription>Ranked by the Risk &amp; Prioritisation Agent</CardDescription></CardHeader>
+          <CardHeader><CardTitle className="text-sm">Launch blockers by priority</CardTitle><CardDescription>{rulesBy("risk") ? `Ranked by the Risk & Prioritisation Agent · ${RULES_OUTPUT_LABEL}` : "Ranked by the Risk & Prioritisation Agent"}</CardDescription></CardHeader>
           <CardContent className="px-2">
             <Table>
               <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Issue</TableHead><TableHead>Type</TableHead><TableHead>Agent</TableHead></TableRow></TableHeader>

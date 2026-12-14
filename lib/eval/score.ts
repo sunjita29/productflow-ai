@@ -8,10 +8,11 @@
  * scripts/test-guardrails.ts (decision D2a). tests/eval.test.ts checks that
  * both give the same result on the sample; move it to one place later (D2b).
  */
+import { SAMPLE_REFERENCE_DATE } from "@/lib/reference-date";
 import type { EvidenceRef, FindingType, Severity } from "@/lib/types";
 
 /** The generator's fixed date (scripts/generate-sample-data.ts TODAY). Planted defects are defined relative to it. */
-export const EVAL_DATE = "2026-12-10";
+export const EVAL_DATE = SAMPLE_REFERENCE_DATE; // "2026-12-10"
 
 export interface Defect { sku: string; system: string; field: string; defect: string }
 

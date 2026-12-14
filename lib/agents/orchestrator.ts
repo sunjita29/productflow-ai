@@ -3,6 +3,7 @@ import { callStructured, claudeEnabled, MODEL, StructuredOutputError } from "@/l
 import { getStore, newId, nowIso } from "@/lib/db/store";
 import { averageReadiness, scoreProducts } from "@/lib/scoring";
 import type { AgentName, AgentRun, AgentTask, Finding, PMAssessment, Recommendation, RiskOutput, RunMode } from "@/lib/types";
+import { activeForSynthesis, carryForward } from "./carry-forward";
 import { buildContext, type RunContext } from "./context";
 import { uncoveredSignals, validateFindings, validatePM, validateRisk, type ValidatedFinding } from "./guardrails";
 import { runPrechecks, type Signal } from "./prechecks";
@@ -135,25 +136,7 @@ export async function executeRun(runId: string) {
       guardrail_notes: f.guardrail_notes, created_at: ts,
     }));
 
-    // ---- Deterministic scores
-    const productScores = scoreProducts(ctx.products.map((p) => p.sku), findingRows);
-    const risk: RiskOutput = { ranking: riskResult.ranking, summary: riskResult.summary };
-    const scores = { products: productScores, quality: pre.quality, average_readiness: averageReadiness(productScores) };
-
-    // ---- Phase C: product manager synthesis
-    const ids = new Set(findingRows.map((f) => f.id));
-    const assessment = await step<PMAssessment>(runId, "product_manager", run.mode, `${all.length} findings, ${risk.ranking.length} ranked, ${productScores.length} product scores`, {
-      claude: async () => {
-        const res = await callStructured({ system: PM_SYSTEM, user: pmUserPrompt(ctx, all, risk, productScores, pre.quality), schema: PMOut, toolName: "submit_assessment", toolDescription: "Submit the consolidated readiness assessment.", maxTokens: 12000 });
-        const v = validatePM(res.data, ids, productScores);
-        return { value: v.assessment, attempts: res.attempts, inputTokens: res.inputTokens, outputTokens: res.outputTokens, notes: v.notes };
-      },
-      rules: () => ({ value: pmRules(ctx, all, risk, productScores, pre.quality), notes: [] }),
-      summarize: (a) => `${a.overall_status.toUpperCase()}: ${a.headline}`,
-    });
-
-    // ---- Persist findings and recommendations (all pending human approval)
-    await store.insert("findings", findingRows);
+    // ---- Recommendations (pending human approval, unless a decision carries over)
     const pimBySku = new Map(ctx.products.map((p) => [p.sku, p]));
     const recs: Recommendation[] = all.map((f) => {
       const pc = f.recommendation.proposed_change;
@@ -163,7 +146,49 @@ export async function executeRun(runId: string) {
         status: "pending", reviewer: null, review_note: null, reviewed_at: null, created_at: ts,
       };
     });
-    await store.insert("recommendations", recs);
+    // Review carry-over (M3.2): decisions and statuses from the previous completed run move to matching findings.
+    const prevRun = (await store.list("agent_runs", { dataset_id: run.dataset_id }, { orderBy: "started_at", ascending: false }))
+      .find((r) => r.id !== runId && (r.status === "completed" || r.status === "completed_with_errors"));
+    const carried = prevRun
+      ? carryForward(
+          { findings: await store.list("findings", { run_id: prevRun.id }), recommendations: await store.list("recommendations", { run_id: prevRun.id }), actions: await store.list("actions", { dataset_id: run.dataset_id }) },
+          { findings: findingRows, recommendations: recs },
+        )
+      : null;
+    const rows = carried?.findings ?? findingRows;
+
+    // ---- Deterministic scores: status-aware, like the dashboard (dismissed/resolved findings do not count)
+    const productScores = scoreProducts(ctx.products.map((p) => p.sku), rows);
+    const risk: RiskOutput = { ranking: riskResult.ranking, summary: riskResult.summary };
+    const scores = { products: productScores, quality: pre.quality, average_readiness: averageReadiness(productScores) };
+
+    // ---- Phase C: product manager synthesis over open and in-review findings only
+    const view = activeForSynthesis(all, rows, risk);
+    const closed = view.excluded.dismissed + view.excluded.resolved;
+    const assessment = await step<PMAssessment>(runId, "product_manager", run.mode, `${view.active.length} findings${closed ? ` (${closed} dismissed/resolved not counted)` : ""}, ${view.risk.ranking.length} ranked, ${productScores.length} product scores`, {
+      claude: async () => {
+        const res = await callStructured({ system: PM_SYSTEM, user: pmUserPrompt(ctx, view.active, view.risk, productScores, pre.quality), schema: PMOut, toolName: "submit_assessment", toolDescription: "Submit the consolidated readiness assessment.", maxTokens: 12000 });
+        const v = validatePM(res.data, view.activeIds, productScores);
+        return { value: v.assessment, attempts: res.attempts, inputTokens: res.inputTokens, outputTokens: res.outputTokens, notes: v.notes };
+      },
+      rules: () => ({ value: pmRules(ctx, view.active, view.risk, productScores, pre.quality, view.excluded), notes: [] }),
+      summarize: (a) => `${a.overall_status.toUpperCase()}: ${a.headline}`,
+    });
+
+    // ---- Persist findings and recommendations
+    await store.insert("findings", rows);
+    await store.insert("recommendations", carried?.recommendations ?? recs);
+    if (prevRun && carried) {
+      for (const r of carried.actionRelinks) {
+        await store.update("actions", r.action_id, { finding_id: r.to_finding_id, recommendation_id: r.to_recommendation_id, updated_at: nowIso() });
+        await store.insert("audit_log", [{ id: newId(), entity: "action", entity_id: r.action_id, event: "relinked", actor: "orchestrator", detail: { from_run_id: prevRun.id, to_run_id: runId, from_finding_id: r.from_finding_id, to_finding_id: r.to_finding_id, from_recommendation_id: r.from_recommendation_id, to_recommendation_id: r.to_recommendation_id }, at: nowIso() }]);
+      }
+      await store.insert("audit_log", [{ id: newId(), entity: "agent_run", entity_id: runId, event: "review_carried_forward", actor: "orchestrator", detail: {
+        from_run_id: prevRun.id, matched: carried.matched, statuses_carried: carried.links.filter((l) => l.status !== "open").length,
+        decisions_carried: carried.links.filter((l) => l.decision).length, actions_relinked: carried.actionRelinks.length,
+        unmatched_previous: carried.unmatchedPrevious.length, ambiguous_keys: carried.ambiguousKeys, links: carried.links,
+      }, at: nowIso() }]);
+    }
 
     const tasks = await store.list("agent_tasks", { run_id: runId });
     const degraded = tasks.some((t) => t.status === "fallback" || t.status === "failed");

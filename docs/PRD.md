@@ -6,7 +6,7 @@
 | **Type** | AI-native B2B SaaS (portfolio / demonstration product) |
 | **Owner** | Sunjita Sunjita |
 | **Status** | MVP reference implementation built; moving to Claude Code for continued implementation |
-| **Last updated** | 2026-12-10 |
+| **Last updated** | 2026-12-14 |
 | **Companion docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [AGENTS.md](AGENTS.md) · [ROADMAP.md](ROADMAP.md) |
 
 ---
@@ -134,7 +134,7 @@ Requirement IDs (FR-x.y) are referenced by ROADMAP.md.
 
 | ID | Requirement | Tag |
 |---|---|---|
-| FR-2.1 | **Load sample dataset** in one click; creates a new dataset and makes it active | [CONFIRMED] |
+| FR-2.1 | **Load sample dataset** in one click. The first load creates the sample dataset and makes it active. Loading it again reuses the existing sample dataset (no duplicate), makes it active and preserves its assessments, decisions and actions; the confirmation message says so. A fresh sample needs a reset of the local data. | [CONFIRMED] one-click load; reuse instead of a new copy [CONFIRMED by the owner 2026-12-14, IMPLEMENTED] |
 | FR-2.2 | **CSV upload** creates a new dataset. Accepts four files: products (required), ERP records, suppliers, compliance evidence (optional). Optional dataset name. | [CONFIRMED] + [IMPLEMENTED] |
 | FR-2.3 | Downloadable CSV templates for all four files (generated from the sample data) | [IMPLEMENTED] |
 | FR-2.4 | Row-level validation: invalid rows are rejected with **row number and reason**; valid rows are imported; the dataset is created if at least one product row is valid | [IMPLEMENTED] |
@@ -209,10 +209,10 @@ Requirement IDs (FR-x.y) are referenced by ROADMAP.md.
 |---|---|---|
 | FR-8.1 | KPI tiles: To do, In progress, Blocked, Done, Overdue | [IMPLEMENTED] |
 | FR-8.2 | Table: action title (severity, link to issue), summary, resolution note, owner, due date (overdue highlighted), status selector, data change column | [IMPLEMENTED] |
-| FR-8.3 | Status: todo → in_progress → blocked → done. **Closing requires a resolution note** and marks the linked finding `resolved`. | [IMPLEMENTED] |
-| FR-8.4 | **Apply to PIM** button for actions with a proposed change. A confirmation dialog shows the diff, source and approver. Applying updates the PIM record, sets `change_applied`, moves a `todo` action to `in_progress`, and writes an audit entry with before/after values. | [IMPLEMENTED] |
+| FR-8.3 | Status: todo → in_progress → blocked → done. **Closing requires a resolution note** (at least 3 characters after trimming; stored trimmed) and marks the linked finding `resolved`. | [IMPLEMENTED] |
+| FR-8.4 | **Apply to PIM** button for actions with a proposed change. A confirmation dialog shows the diff, source and approver, explains that applying does not close the action, and offers two choices: **Apply only** updates the PIM record, sets `change_applied`, moves a `todo` action to `in_progress` and leaves it open for checking; **Apply and close** does the same and also closes the action (`done`) with a **required resolution note** (pre-filled with an editable suggestion; same rule as FR-8.3) and marks the linked finding `resolved`. The note is checked before anything is written. Both write a `field_updated` audit entry with before/after values, source and approver; Apply and close also writes an action audit entry with the status change and the note. An applied but unclosed action shows "action still open: close it when verified". | [IMPLEMENTED] (Apply and close added 2026-12-14) |
 | FR-8.5 | Apply is refused if the recommendation is not approved (403), already applied (409), or the PIM value changed since the proposal (409, "re-run the assessment") | [IMPLEMENTED] |
-| FR-8.6 | Audit trail panel: the last 25 events for the dataset (time, actor, entity, event, field diffs, notes) | [IMPLEMENTED] |
+| FR-8.6 | Audit trail panel: the last 25 events for the dataset (time, actor, entity, event, field diffs with before/after values and approver, action status changes such as `todo → done`, and notes: closure notes and rejection reasons). Covers approvals, rejections, finding status changes, field updates, action updates and carry-over relinks. | [IMPLEMENTED] (status changes, closure notes and rejections shown since 2026-12-14) |
 | FR-8.7 | Filter chips: Open (default), All, todo, in progress, blocked, done | [IMPLEMENTED] |
 
 ### FR-9 Compliance rules (configurable) — [CONFIRMED] "treat compliance rules as configurable demonstration rules, not legal advice"
@@ -281,8 +281,10 @@ All are **[CONFIRMED]** requirements from the brief. The enforcement mechanism i
 ### WF-2 Approve and apply a data correction
 1. Approvals → a pending **data correction** (e.g. `PF-1006 weight_kg: (empty) → 1.24 from ERP:MAT-…`).
 2. Approve with owner and due date → an Action is created; the finding moves to `in_review`.
-3. Actions → **Apply to PIM** → confirm → the PIM value changes; audit entry `field_updated` (before, after, source, approver).
-4. Close the action with a resolution note → the finding becomes `resolved` → dashboard readiness rises.
+3. Actions → **Apply to PIM** → the dialog shows before/after values, source and approver → choose:
+   - **Apply only**: the PIM value changes; audit entry `field_updated` (before, after, source, approver); the action moves to `in_progress` and stays open. Later, close it from the status menu with a resolution note → the finding becomes `resolved`.
+   - **Apply and close**: enter (or accept) a resolution note → the PIM value changes, the action is `done` and the finding becomes `resolved`; audit entries `field_updated` and an action update with the status change and the note.
+4. Once the finding is resolved, dashboard readiness rises.
 
 ### WF-3 Reject a recommendation
 Reject with a reason → the recommendation is `rejected`, the finding stays `open`, and the reason is audited.
@@ -346,7 +348,7 @@ Disable a rule (e.g. R-UK-UKCA) → re-run → the related evidence findings dis
 |---|---|---|
 | Q1 | Which Claude model should be the default (quality vs cost vs speed)? | `claude-sonnet-5-5`, configurable via `ANTHROPIC_MODEL` [ASSUMPTION] |
 | Q2 | Should approvals support **bulk approve** for low-risk data corrections? (A trade-off between speed and the human-gate story.) | Not supported [IMPLEMENTED] |
-| Q3 | Should finding status carry over between runs (matched by `check_id`)? | No; each run creates fresh findings [IMPLEMENTED] |
+| Q3 | Should finding status carry over between runs (matched by `check_id`)? | **Yes** [CONFIRMED by the owner 2026-12-13, IMPLEMENTED]: approvals, rejections, dismissed/resolved/in-review statuses and action links carry over to the matching finding in the next run; history is kept (ARCHITECTURE §5.5). Previously: each run created fresh findings |
 | Q4 | Are the severity penalty weights and "ready" threshold (80) right? | See ARCHITECTURE.md §6 [ASSUMPTION] |
 | Q5 | Should the system-of-record config (ERP masters HS code, country, price) be editable in the UI? | Code constant [ASSUMPTION] |
 | Q6 | Is deployment a target (e.g. Vercel + Supabase with a public demo URL)? | Local-first [ASSUMPTION] |

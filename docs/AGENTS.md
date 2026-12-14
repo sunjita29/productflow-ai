@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Last updated** | 2026-12-10 |
+| **Last updated** | 2026-12-14 |
 | **Code** | `lib/agents/*`, `lib/ai/claude.ts` |
 | **Companion docs** | [PRD.md](PRD.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) |
 
@@ -421,6 +421,8 @@ Rules:
 - Tone: crisp executive brief. Lead with the decision-relevant facts.
 Submit by calling the provided tool exactly once.
 ```
+
+**Input scope** [IMPLEMENTED 2026-12-14]: the Product Manager receives only open and in-review findings, with the risk ranking and product scores computed over them; findings dismissed or resolved in earlier reviews (carried over, ARCHITECTURE §5.5) are left out. The rules implementation states how many were left out. The prompts themselves are unchanged.
 
 **User message tags:** `<quality_scores note="computed, percentages">`, `<finding_counts>`, `<risk_summary>`, `<ranked_findings>` (ranking item + finding: agent, title, type, severity, affected_skus, recommendation), `<other_findings>`, `<product_scores note="computed by the platform">`.
 

@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowDown, ArrowRight, ShieldCheck } from "lucide-react"
 import { AGENTS } from "@/lib/agents/registry";
 import type { AgentRun, AgentTask } from "@/lib/types";
 import { formatDateTime, formatDuration } from "@/lib/utils";
+import { RULES_RUN_NOTE } from "@/lib/mode-wording";
 import { AGENT_DOT, StatusBadge } from "./badges";
 
 function TaskCard({ task }: { task: AgentTask }) {
@@ -20,7 +21,7 @@ function TaskCard({ task }: { task: AgentTask }) {
       </div>
       <dl className="text-muted-foreground mt-3 grid grid-cols-3 gap-2 text-xs">
         <div><dt>Duration</dt><dd className="tabular text-foreground">{formatDuration(task.duration_ms)}</dd></div>
-        <div><dt>Mode</dt><dd className="text-foreground">{task.mode_used ?? "—"}{task.attempts > 1 ? ` · ${task.attempts} tries` : ""}</dd></div>
+        <div><dt>Mode</dt><dd className="text-foreground">{task.mode_used === "rules" ? "rules (deterministic)" : task.mode_used ?? "—"}{task.attempts > 1 ? ` · ${task.attempts} tries` : ""}</dd></div>
         <div><dt>Tokens in/out</dt><dd className="tabular text-foreground">{task.input_tokens != null ? `${(task.input_tokens / 1000).toFixed(1)}k / ${((task.output_tokens ?? 0) / 1000).toFixed(1)}k` : "—"}</dd></div>
       </dl>
       {task.input_summary && <p className="text-muted-foreground mt-3 text-xs"><span className="text-foreground font-medium">Input:</span> {task.input_summary}</p>}
@@ -67,6 +68,7 @@ export function RunMonitor({ initial }: { initial: { run: AgentRun; tasks: Agent
         <span className="text-muted-foreground">Products <span className="tabular text-foreground">{run.products_analyzed}</span>{run.products_skipped ? ` (+${run.products_skipped} over run cap)` : ""}</span>
         {tokens > 0 && <span className="text-muted-foreground">Tokens <span className="tabular text-foreground">{(tokens / 1000).toFixed(1)}k</span></span>}
       </div>
+      {run.mode === "rules" && <p className="mb-4 rounded-md border bg-slate-50 px-3 py-2 text-sm text-slate-700">{RULES_RUN_NOTE}</p>}
       {run.error && <p className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-900">Run failed: {run.error}</p>}
       <div className="text-muted-foreground mb-2 text-xs font-semibold uppercase tracking-wide">Phase A · specialists in parallel</div>
       <div className="grid gap-3 md:grid-cols-3">{(["data_quality", "compliance", "integration"] as const).map((a) => <TaskCard key={a} task={t(a)} />)}</div>
